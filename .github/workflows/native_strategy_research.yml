@@ -1,6 +1,10 @@
 name: Native data-first strategy research (NO ORDERS)
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['ICT six-asset prospective real 1h evidence (NO TRADING)']
+    types: [completed]
+    branches: ['ccr-3c5384a8-621y97']
   push:
     branches: ['ccr-3c5384a8-621y97']
     paths:
@@ -18,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   native-research:
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
