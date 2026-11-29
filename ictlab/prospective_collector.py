@@ -336,6 +336,29 @@ def append(path,scan):
             "records":len(old)+1,"sha256":row["sha256"]}
 
 
+def publish_source_status(ledger):
+    """A bounded metadata projection of the verified native ledger.
+
+    No prices, no fabricated strategy signals and no timestamp inferred from
+    candle dates. This remains small as the raw history grows.
+    """
+    rows = read(ledger)
+    if not rows:
+        return
+    last = rows[-1]
+    status = {"schema": "ICT.prospective_source_status.v1",
+              "captured_utc": last["captured_utc"], "ledger_head_sha256": last["sha256"],
+              "record_count": len(rows), "exact_markets": sorted(last["datasets"]),
+              "proxy_markets": sorted(last.get("proxy_datasets", {})),
+              "failed_source_count": len(last.get("failed_sources", {})),
+              "research_only": True, "paper_approved": False, "live_allowed": False,
+              "historical_bars_are_not_prospective_signals": True}
+    path = Path(ledger).with_name("source_status.json")
+    temp = path.with_suffix(".tmp")
+    temp.write_text(canonical(status) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--ledger",required=True)
@@ -343,6 +366,7 @@ def main():
     args=p.parse_args()
     result=collect()
     report=append(args.ledger,result)
+    publish_source_status(args.ledger)
     out=Path(args.out)
     out.mkdir(parents=True,exist_ok=True)
     snapshot={"scan":result,"registry":report}

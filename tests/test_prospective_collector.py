@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from ictlab.prospective_collector import (
-    append, binance_rows, collect, dukascopy_rows, read, valid_candle, previous_market_candidate_days, futures_proxy_rows,
+    append, binance_rows, collect, dukascopy_rows, read, valid_candle, previous_market_candidate_days, futures_proxy_rows, publish_source_status, sha, SCHEMA,
 )
 
 
@@ -30,6 +30,22 @@ def duka_bytes():
 
 
 class ProspectiveICT(unittest.TestCase):
+    def test_metadata_projection_uses_chain_capture_clock_and_no_prices(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = Path(d) / "recent_1h.jsonl"
+            row = {"schema": SCHEMA, "captured_utc": "2026-11-23T08:20:54+00:00",
+                   "prev_sha256": "GENESIS", "datasets": {"BTC": {"bars": [{"close": 1}]}},
+                   "proxy_datasets": {"NQ": {}}, "failed_sources": {"SPX": "403"}}
+            row["sha256"] = sha(row)
+            ledger.write_text(json.dumps(row) + "\n")
+            publish_source_status(ledger)
+            summary = json.loads((ledger.parent / "source_status.json").read_text())
+            self.assertEqual(summary["captured_utc"], row["captured_utc"])
+            self.assertEqual(summary["ledger_head_sha256"], row["sha256"])
+            self.assertEqual(summary["exact_markets"], ["BTC"])
+            self.assertNotIn("bars", summary)
+            self.assertFalse(summary["paper_approved"])
+
     def test_inconsistent_ohlc_is_rejected_never_repaired(self):
         self.assertFalse(valid_candle(
             {"open":101,"high":100,"low":99,"close":100,"volume":1}))
