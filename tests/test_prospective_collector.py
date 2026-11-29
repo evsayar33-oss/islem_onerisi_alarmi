@@ -30,6 +30,55 @@ def duka_bytes():
 
 
 class ProspectiveICT(unittest.TestCase):
+    def test_first_seen_rules_register_once_and_use_exact_future_bars(self):
+        from ictlab.prospective_rules import advance_research, summary
+        now=datetime(2026,11,29,8,tzinfo=timezone.utc)
+        hour=timedelta(hours=1)
+        def bars(start, prices):
+            return [{"open_utc":(start+i*hour).isoformat(),"open":v,"high":v+1,
+                     "low":v-1,"close":v,"volume":10} for i,v in enumerate(prices)]
+        def capture(at, rows, instrument="BTCUSDT"):
+            return {"schema":SCHEMA,"captured_utc":at.isoformat(),
+                    "datasets":{"BTC":{"instrument":instrument,"bars":rows,
+                    "latest_complete_bar":rows[-1]["open_utc"],
+                    "provider_provenance":[{"raw_sha256":sha([instrument,rows])}]}},
+                    "proxy_datasets":{},"failed_sources":{}}
+        with tempfile.TemporaryDirectory() as d:
+            raw=Path(d)/"ledger.jsonl"; state=Path(d)/"research.json"
+            append(raw,capture(now,bars(now-30*hour,[100]*28+[105]*2)))
+            result=advance_research(raw,state,now)
+            self.assertEqual(len(result["records"]),2)
+            self.assertEqual([r["registration"]["side"] for r in result["records"]],[1,1])
+            self.assertTrue(all(r["registration"]["entry_utc"]==(now+hour).isoformat() for r in result["records"]))
+            self.assertEqual(advance_research(raw,state,now)["records"],result["records"])
+            future=bars(now+hour,[105,106,107,108,110])
+            append(raw,capture(now+7*hour,future,"OTHER"))
+            wrong=advance_research(raw,state,now+7*hour)
+            self.assertTrue(all("result" not in r for r in wrong["records"]))
+            append(raw,capture(now+8*hour,future))
+            resolved=advance_research(raw,state,now+8*hour)
+            self.assertEqual(len(resolved["records"]),2)
+            for r in resolved["records"]:
+                self.assertEqual(r["result"]["status"],"EXACT_REFERENCE_OPEN_TO_OPEN")
+                self.assertAlmostEqual(r["result"]["costed_signal_return"],110/105-1-.001)
+                self.assertTrue(r["result"]["not_executable_fill"])
+            self.assertFalse(summary(resolved)["paper_approved"])
+
+    def test_first_seen_pending_expires_without_new_source(self):
+        from ictlab.prospective_rules import advance_research
+        now=datetime(2026,11,29,8,tzinfo=timezone.utc)
+        rows=[{"open_utc":(now-timedelta(hours=30-i)).isoformat(),"open":100,
+               "high":101,"low":99,"close":100,"volume":1} for i in range(30)]
+        scan={"schema":SCHEMA,"captured_utc":now.isoformat(),"datasets":{"BTC":{
+            "instrument":"BTCUSDT","bars":rows,"latest_complete_bar":rows[-1]["open_utc"],
+            "provider_provenance":[{"raw_sha256":sha(rows)}]}},"proxy_datasets":{},"failed_sources":{}}
+        with tempfile.TemporaryDirectory() as d:
+            raw=Path(d)/"ledger.jsonl"; state=Path(d)/"research.json"
+            append(raw,scan)
+            self.assertEqual(len(advance_research(raw,state,now)["records"]),2)
+            result=advance_research(raw,state,now+timedelta(days=5))
+            self.assertTrue(all(r["result"]["status"]=="UNRESOLVED_EXACT_WINDOW" for r in result["records"]))
+
     def test_metadata_projection_uses_chain_capture_clock_and_no_prices(self):
         with tempfile.TemporaryDirectory() as d:
             ledger = Path(d) / "recent_1h.jsonl"

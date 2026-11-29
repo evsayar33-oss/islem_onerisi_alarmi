@@ -367,8 +367,18 @@ def main():
     result=collect()
     report=append(args.ledger,result)
     publish_source_status(args.ledger)
+    # Separate prospective contract; old raw captures stay unchanged.
+    from ictlab.prospective_rules import advance_research, summary
     out=Path(args.out)
     out.mkdir(parents=True,exist_ok=True)
+    try:
+        forward=advance_research(args.ledger,Path(args.ledger).with_name("first_seen_fvg_research.json"))
+        research_report=summary(forward)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        research_report={"status":"RESEARCH_ERROR","error_type":type(exc).__name__,
+                         "research_only":True,"paper_approved":False,"live_allowed":False}
+        print("ICT_RESEARCH_ERROR",type(exc).__name__,str(exc))
+    (out/"forward_research.json").write_text(json.dumps(research_report,indent=2)+"\n")
     snapshot={"scan":result,"registry":report}
     (out/"source_report.json").write_text(
         json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

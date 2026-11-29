@@ -1,0 +1,146 @@
+"""First-seen exact-source ICT FVG research. Never emits orders or PAPER approval.
+
+The archival hourly data may be delayed. Each forecast starts at acquisition,
+not the old candle's close. CME proxies are deliberately excluded.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+
+from ictlab.config import ASSETS
+from ictlab.prospective_collector import canonical, read, sha, valid_candle
+
+SCHEMA = "ICT.first_seen_fvg_research.v1"
+RULES = ("FVG_RECENT_12H", "FVG_RECENT_12H_H4_BREAK")
+HOUR = timedelta(hours=1)
+MAX_SIGNAL_AGE = timedelta(hours=30)
+GRACE = timedelta(hours=72)
+
+
+def stamp(s):
+    t=datetime.fromisoformat(s)
+    if t.tzinfo is None:
+        raise ValueError("NAIVE_SOURCE_CLOCK")
+    return t.astimezone(timezone.utc)
+
+
+def data_rows(dataset, now):
+    out={}
+    for bar in dataset.get("bars",[]):
+        t=stamp(bar["open_utc"])
+        if t+HOUR<=now and valid_candle(bar):
+            if t in out:raise ValueError("DUPLICATE_SOURCE_BAR")
+            out[t]=bar
+    return out
+
+
+def signals(rows, now):
+    if not rows:return None
+    last=max(rows)
+    if now-last-HOUR>MAX_SIGNAL_AGE:return None
+    # Strict hourly observations. Never bridge holidays/missing hours.
+    times=[last-i*HOUR for i in reversed(range(30))]
+    if not all(t in rows for t in times):return None
+    b=[rows[t] for t in times]
+    side=0
+    for i in range(len(b)-1,len(b)-13,-1):
+        prior=range(i-14,i)
+        atr=sum(max(b[j]["high"]-b[j]["low"],abs(b[j]["high"]-b[j-1]["close"]),
+                    abs(b[j]["low"]-b[j-1]["close"])) for j in prior)/14
+        old=b[i-2]
+        if atr<=0:continue
+        if b[i]["low"]-old["high"]>=.1*atr and all(x["close"]>=old["high"] for x in b[i+1:]):
+            side=1;break
+        if old["low"]-b[i]["high"]>=.1*atr and all(x["close"]<=old["low"] for x in b[i+1:]):
+            side=-1;break
+    # Last fully completed UTC H4, compared with its immediately previous H4.
+    end=(last+HOUR).replace(minute=0,second=0,microsecond=0)
+    end=end.replace(hour=end.hour-end.hour%4)
+    keys=[end-i*HOUR for i in reversed(range(1,9))]
+    h4=None
+    if all(k in rows for k in keys):
+        a,p=[rows[k] for k in keys[:4]],[rows[k] for k in keys[4:]]
+        h4=1 if p[-1]["close"]>max(x["high"] for x in a) else -1 if p[-1]["close"]<min(x["low"] for x in a) else 0
+    return {"FVG_RECENT_12H":side,"FVG_RECENT_12H_H4_BREAK":side if h4==side else 0},last
+
+
+def advance_research(raw_ledger,state_path,now=None):
+    now=(now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    path=Path(state_path)
+    state=json.loads(path.read_text()) if path.exists() else {"schema":SCHEMA,"records":[],"last_source_digest":None}
+    if state["schema"]!=SCHEMA:raise ValueError("RESEARCH_SCHEMA")
+    for r in state["records"]:
+        if sha(r["registration"])!=r["id"] or (r.get("result") and sha(r["result"])!=r.get("result_sha256")):
+            raise ValueError("RESEARCH_RECEIPT_SHA_INVALID")
+    captures=read(raw_ledger)
+    if not captures:return state
+    scan=captures[-1]
+    if stamp(scan["captured_utc"])>now:raise ValueError("SOURCE_AFTER_RESEARCH_CLOCK")
+    # Settle pending registrations only with a later, exact original source.
+    for r in state["records"]:
+        if r.get("result"):continue
+        reg=r["registration"]
+        ds=scan.get("datasets",{}).get(reg["asset"],{})
+        entry,exit_=stamp(reg["entry_utc"]),stamp(reg["exit_utc"])
+        result=None
+        if scan["sha256"]!=reg["source_sha256"] and stamp(scan["captured_utc"])>stamp(reg["registered_utc"]) and ds.get("instrument")==reg["instrument"]:
+            rows=data_rows(ds,stamp(scan["captured_utc"]))
+            keys=[entry+i*HOUR for i in range(5)]
+            if now>=exit_+HOUR and all(k in rows for k in keys):
+                raw=rows[exit_]["open"]/rows[entry]["open"]-1
+                side=reg["side"]
+                result={"status":"EXACT_REFERENCE_OPEN_TO_OPEN","capture_sha256":scan["sha256"],
+                        "observed_utc":now.isoformat(),"gross_mark_return":raw,
+                        "costed_signal_return":side*raw-(reg["cost_bps"]/10000 if side else 0),
+                        "not_executable_fill":True}
+        if result is None and now>exit_+GRACE:
+            result={"status":"UNRESOLVED_EXACT_WINDOW","observed_utc":now.isoformat()}
+        if result is not None:
+            r["result"]=result;r["result_sha256"]=sha(result)
+    if state.get("last_source_digest")!=scan["sha256"]:
+        existing={(r["registration"]["asset"],r["registration"]["rule"],r["registration"]["feature_bar_utc"]) for r in state["records"]}
+        for asset,ds in scan.get("datasets",{}).items():
+            if asset not in ASSETS:continue
+            spec=ASSETS[asset]
+            if ds.get("instrument")!=(spec.binance or spec.dukascopy):continue
+            measured=signals(data_rows(ds,stamp(scan["captured_utc"])),now)
+            if measured is None:continue
+            values,last=measured
+            for rule,side in values.items():
+                if (asset,rule,last.isoformat()) in existing:continue
+                entry=now.replace(minute=0,second=0,microsecond=0)+HOUR
+                # No overlapping target windows for the same asset and rule.
+                if any(r["registration"]["asset"]==asset and r["registration"]["rule"]==rule and
+                       stamp(r["registration"]["exit_utc"])>entry for r in state["records"]):continue
+                reg={"asset":asset,"instrument":ds["instrument"],"rule":rule,"side":side,
+                     "registered_utc":now.isoformat(),"source_sha256":scan["sha256"],
+                     "feature_bar_utc":last.isoformat(),"entry_utc":entry.isoformat(),
+                     "exit_utc":(entry+4*HOUR).isoformat(),"cost_bps":spec.cost_bps,
+                     "research_only":True,"paper_approved":False,"live_allowed":False}
+                state["records"].append({"id":sha(reg),"registration":reg})
+        state["last_source_digest"]=scan["sha256"]
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temp=path.with_suffix(".tmp");temp.write_text(canonical(state)+"\n");temp.replace(path)
+    return state
+
+
+def summary(state):
+    out={}
+    for r in state.get("records",[]):
+        reg=r["registration"];key=reg["asset"]+":"+reg["rule"]
+        m=out.setdefault(key,{"registered":0,"active_signals":0,"exact":0,"unresolved":0,"pending":0,"costed_active_returns":[]})
+        m["registered"]+=1;m["active_signals"]+=int(reg["side"]!=0)
+        result=r.get("result",{})
+        if result.get("status")=="EXACT_REFERENCE_OPEN_TO_OPEN":
+            m["exact"]+=1
+            if reg["side"]:m["costed_active_returns"].append(result["costed_signal_return"])
+        elif result:m["unresolved"]+=1
+        else:m["pending"]+=1
+    for v in out.values():
+        x=v.pop("costed_active_returns")
+        v["matched_active_returns"]=len(x)
+        v["mean_costed_active_return"]=sum(x)/len(x) if x else None
+    return {"schema":SCHEMA,"research_only":True,"paper_approved":False,"live_allowed":False,
+            "rules":list(RULES),"registrations":len(state.get("records",[])),"results":out}

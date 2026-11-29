@@ -5,12 +5,14 @@ on:
     paths:
       - '.github/workflows/ict_prospective_evidence.yml'
       - 'ictlab/prospective_collector.py'
+      - 'ictlab/prospective_rules.py'
       - 'tests/test_prospective_collector.py'
   push:
     branches: ['ccr-3c5384a8-621y97']
     paths:
       - '.github/workflows/ict_prospective_evidence.yml'
       - 'ictlab/prospective_collector.py'
+      - 'ictlab/prospective_rules.py'
       - 'tests/test_prospective_collector.py'
   schedule:
     - cron: '15 9 * * *'
@@ -73,6 +75,9 @@ jobs:
           git -C "$ROOT" config user.name 'github-actions[bot]'
           git -C "$ROOT" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C "$ROOT" add observations/ict/recent_1h.jsonl observations/ict/source_status.json
+          if test -f "$ROOT/observations/ict/first_seen_fvg_research.json"; then
+            git -C "$ROOT" add observations/ict/first_seen_fvg_research.json
+          fi
           if git -C "$ROOT" diff --cached --quiet; then
             echo 'NO_NEW_COMPLETE_MARKET_CANDLES' >> "$GITHUB_STEP_SUMMARY"
           else
