@@ -133,3 +133,8 @@ Tam rapor: `reports/RESEARCH_REPORT.md`. Kısa özet:
 - En iyi çapraz-varlık adayı (yalnızca IS ile seçildi): `H4:MSB | H1:ANY`, limit %50 (CE),
   ATR 3 stop, RR 6, +1R'de başa baş. BTC, ETH ve XAU'da IS pozitif. OOS: 3/3 varlık
   pozitif, 1.202 işlemde +0,134R. Bu bir izleme adayıdır, doğrulanmış bir avantaj değildir.
+
+## Araştırma Kapsamı ve Kontrol Alanı
+
+- Eski iki FVG kuralı korunur; genişletilmiş ayrı araştırma 3 ATR eşiği × 3 sinyal yaşı × 3 H4 ilişkisi × 2 yön mantığı (54 yeni kural) kullanır. `planned_asset_rules`, `registrations`, `results` alanları kontrol edilir.
+- Gerçek kaynak / tam saat penceresi yoksa sonuç üretilmez. Tarihsel 30 işlem koşulu PAPER/istatistiksel seçim için kalır; genişletilmiş FVG araştırması bu koşula bağlı değildir. Diğer tarihsel ICT koşulları ve parametreler bu 54 kuralın dışında kalır.

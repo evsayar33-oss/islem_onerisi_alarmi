@@ -372,7 +372,7 @@ def main():
     out=Path(args.out)
     out.mkdir(parents=True,exist_ok=True)
     try:
-        forward=advance_research(args.ledger,Path(args.ledger).with_name("first_seen_fvg_research.json"))
+        forward=advance_research(args.ledger,Path(args.ledger).with_name("first_seen_fvg_research.json"),extended=True)
         research_report=summary(forward)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         research_report={"status":"RESEARCH_ERROR","error_type":type(exc).__name__,
