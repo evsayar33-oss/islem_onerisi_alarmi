@@ -16,6 +16,7 @@ on:
       - 'tests/test_prospective_collector.py'
   schedule:
     - cron: '15 9 * * *'
+    - cron: '45 18 * * *' # second source acquisition if the earlier public archive was unavailable
 permissions:
   contents: write
 concurrency:
@@ -65,16 +66,17 @@ jobs:
             --ledger "$ICT_RESEARCH_STATE/observations/ict/recent_1h.jsonl" \
             --out out/ict_real_data
           cat out/ict_real_data/report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Preserve SHA-linked new source observations only
-        if: github.event_name != 'pull_request'
+      - name: Preserve SHA-linked observations and current acquisition status
+        if: always() && github.event_name != 'pull_request' && env.ICT_RESEARCH_STATE != ''
         shell: bash
         run: |
           set -euo pipefail
           ROOT="$ICT_RESEARCH_STATE"
-          test -f "$ROOT/observations/ict/recent_1h.jsonl" || exit 0
+          test -f "$ROOT/observations/ict/source_status.json" || exit 0
           git -C "$ROOT" config user.name 'github-actions[bot]'
           git -C "$ROOT" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C "$ROOT" add observations/ict/recent_1h.jsonl observations/ict/source_status.json
+          git -C "$ROOT" add observations/ict/source_status.json
+          if test -f "$ROOT/observations/ict/recent_1h.jsonl"; then git -C "$ROOT" add observations/ict/recent_1h.jsonl; fi
           if test -f "$ROOT/observations/ict/first_seen_fvg_research.json"; then
             git -C "$ROOT" add observations/ict/first_seen_fvg_research.json
           fi

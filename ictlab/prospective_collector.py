@@ -234,7 +234,10 @@ def collect(now=None,get=fetch_public):
         # and verify every requested day against actual published bars.
         days = ([(now-timedelta(days=lag)).date() for lag in (2,1)]
                 if spec.binance else previous_market_candidate_days(now))
-        for day in days:
+        # Retry the newest transient failure once after the first pass.
+        # 403/429 still stop that instrument; a real denial isn't retried.
+        queue=list(days)
+        for day in queue:
             if spec.binance:
                 url=f"{BINANCE}/{spec.binance}/1h/{spec.binance}-1h-{day}.zip"
             else:
@@ -251,6 +254,7 @@ def collect(now=None,get=fetch_public):
                 if not parsed:
                     failures[f"{asset}/{day}"]="NO_VALID_COMPLETE_BARS"
                     continue
+                failures.pop(f"{asset}/{day}",None)
                 provenance.append({"provider":"BINANCE_SPOT_ARCHIVE" if spec.binance
                                    else "DUKASCOPY_BID_CANDLES",
                                    "day":day.isoformat(),
@@ -271,6 +275,8 @@ def collect(now=None,get=fetch_public):
                     failures[asset+"/PRIMARY_PROVIDER_ACCESS"]=(
                         "DUKASCOPY_BLOCKED_HTTP_"+str(code))
                     break
+                if day == days[-1] and len(queue)==len(days) and (code in (500,502,503,504) or isinstance(exc,requests.exceptions.Timeout)):
+                    queue.append(day)
         if rows:
             datasets[asset]={"instrument":spec.binance or spec.dukascopy,
                               "source_recorded_utc":now.isoformat(),
@@ -336,21 +342,23 @@ def append(path,scan):
             "records":len(old)+1,"sha256":row["sha256"]}
 
 
-def publish_source_status(ledger):
+def publish_source_status(ledger, scan=None):
     """A bounded metadata projection of the verified native ledger.
 
     No prices, no fabricated strategy signals and no timestamp inferred from
     candle dates. This remains small as the raw history grows.
     """
     rows = read(ledger)
-    if not rows:
+    if not rows and scan is None:
         return
-    last = rows[-1]
+    last = rows[-1] if rows else {}
+    attempt=scan if scan is not None else last
     status = {"schema": "ICT.prospective_source_status.v1",
-              "captured_utc": last["captured_utc"], "ledger_head_sha256": last["sha256"],
-              "record_count": len(rows), "exact_markets": sorted(last["datasets"]),
-              "proxy_markets": sorted(last.get("proxy_datasets", {})),
-              "failed_source_count": len(last.get("failed_sources", {})),
+              "captured_utc": attempt["captured_utc"], "ledger_head_sha256": last.get("sha256","GENESIS"),
+              "ledger_captured_utc":last.get("captured_utc"),
+              "record_count": len(rows), "exact_markets": sorted(attempt["datasets"]),
+              "proxy_markets": sorted(attempt.get("proxy_datasets", {})),
+              "failed_source_count": len(attempt.get("failed_sources", {})),
               "research_only": True, "paper_approved": False, "live_allowed": False,
               "historical_bars_are_not_prospective_signals": True}
     path = Path(ledger).with_name("source_status.json")
@@ -366,7 +374,7 @@ def main():
     args=p.parse_args()
     result=collect()
     report=append(args.ledger,result)
-    publish_source_status(args.ledger)
+    publish_source_status(args.ledger,result)
     # Separate prospective contract; old raw captures stay unchanged.
     from ictlab.prospective_rules import advance_research, summary
     out=Path(args.out)
