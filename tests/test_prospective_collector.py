@@ -95,6 +95,38 @@ class ProspectiveICT(unittest.TestCase):
             self.assertNotIn("bars", summary)
             self.assertFalse(summary["paper_approved"])
 
+    def test_latest_attempt_failure_does_not_rewrite_evidence_or_report_old_health(self):
+        now=datetime(2026,11,24,10,tzinfo=timezone.utc)
+        valid=collect(now,lambda u:zip_klines(date(2026,11,23)) if "BTCUSDT-1h-2026-11-23" in u else None)
+        with tempfile.TemporaryDirectory() as d:
+            ledger=Path(d)/"ledger.jsonl"
+            append(ledger,valid)
+            before=ledger.read_bytes()
+            failed=collect(now+timedelta(days=1),lambda u:None)
+            publish_source_status(ledger,failed)
+            status=json.loads((ledger.parent/"source_status.json").read_text())
+            self.assertEqual(status["exact_markets"],[])
+            self.assertEqual(status["captured_utc"],failed["captured_utc"])
+            self.assertEqual(status["ledger_captured_utc"],valid["captured_utc"])
+            self.assertEqual(ledger.read_bytes(),before)
+
+    def test_latest_transient_same_provider_retry(self):
+        import requests
+        now=datetime(2026,11,24,10,tzinfo=timezone.utc)
+        calls=[]
+        def get(url):
+            if "XAUUSD/2026/10/23/" in url:
+                calls.append(url)
+                if len(calls)==1:
+                    raise requests.exceptions.ConnectTimeout()
+                return duka_bytes()
+            return None
+        scan=collect(now,get)
+        self.assertEqual(len(calls),2)
+        self.assertIn("XAU",scan["datasets"])
+        self.assertNotIn("XAU/2026-11-23",scan["failed_sources"])
+        self.assertFalse(scan["paper_approved"])
+
     def test_inconsistent_ohlc_is_rejected_never_repaired(self):
         self.assertFalse(valid_candle(
             {"open":101,"high":100,"low":99,"close":100,"volume":1}))
