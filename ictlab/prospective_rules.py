@@ -14,6 +14,12 @@ from ictlab.prospective_collector import canonical, read, sha, valid_candle
 
 SCHEMA = "ICT.first_seen_fvg_research.v1"
 RULES = ("FVG_RECENT_12H", "FVG_RECENT_12H_H4_BREAK")
+# Entire finite new FVG grammar is registered independently from the historical
+# 30-trade discovery/selection gate. Legacy two rules remain unchanged.
+GRID=tuple((a,w,h,rev) for a in (.05,.10,.20) for w in (3,6,12) for h in ("ANY","AGREE","OPPOSE") for rev in (False,True))
+def grid_id(a,w,h,rev):
+    return f"FVG_ATR_{a:g}_AGE_{w}_H4_{h}"+("_REVERSE" if rev else "")
+GRID_RULES=tuple(grid_id(*x) for x in GRID)
 HOUR = timedelta(hours=1)
 MAX_SIGNAL_AGE = timedelta(hours=30)
 GRACE = timedelta(hours=72)
@@ -36,7 +42,7 @@ def data_rows(dataset, now):
     return out
 
 
-def signals(rows, now):
+def signals(rows, now, extended=False):
     if not rows:return None
     last=max(rows)
     if now-last-HOUR>MAX_SIGNAL_AGE:return None
@@ -63,10 +69,27 @@ def signals(rows, now):
     if all(k in rows for k in keys):
         a,p=[rows[k] for k in keys[:4]],[rows[k] for k in keys[4:]]
         h4=1 if p[-1]["close"]>max(x["high"] for x in a) else -1 if p[-1]["close"]<min(x["low"] for x in a) else 0
-    return {"FVG_RECENT_12H":side,"FVG_RECENT_12H_H4_BREAK":side if h4==side else 0},last
+    result={"FVG_RECENT_12H":side,"FVG_RECENT_12H_H4_BREAK":side if h4==side else 0}
+    if extended:
+        for threshold,age,mode,reverse in GRID:
+            direction=0
+            for i in range(len(b)-1,len(b)-age-1,-1):
+                prior=range(i-14,i)
+                atr=sum(max(b[j]["high"]-b[j]["low"],abs(b[j]["high"]-b[j-1]["close"]),abs(b[j]["low"]-b[j-1]["close"])) for j in prior)/14
+                if atr<=0:continue
+                old=b[i-2]
+                if b[i]["low"]-old["high"]>=threshold*atr and all(x["close"]>=old["high"] for x in b[i+1:]):
+                    direction=1;break
+                if old["low"]-b[i]["high"]>=threshold*atr and all(x["close"]<=old["low"] for x in b[i+1:]):
+                    direction=-1;break
+            if mode!="ANY" and h4 is None:continue
+            if mode=="AGREE" and h4!=direction:direction=0
+            if mode=="OPPOSE" and h4!=-direction:direction=0
+            result[grid_id(threshold,age,mode,reverse)]=-direction if reverse else direction
+    return result,last
 
 
-def advance_research(raw_ledger,state_path,now=None):
+def advance_research(raw_ledger,state_path,now=None,extended=False):
     now=(now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     path=Path(state_path)
     state=json.loads(path.read_text()) if path.exists() else {"schema":SCHEMA,"records":[],"last_source_digest":None}
@@ -105,7 +128,7 @@ def advance_research(raw_ledger,state_path,now=None):
             if asset not in ASSETS:continue
             spec=ASSETS[asset]
             if ds.get("instrument")!=(spec.binance or spec.dukascopy):continue
-            measured=signals(data_rows(ds,stamp(scan["captured_utc"])),now)
+            measured=signals(data_rows(ds,stamp(scan["captured_utc"])),now,extended=extended)
             if measured is None:continue
             values,last=measured
             for rule,side in values.items():
@@ -121,6 +144,9 @@ def advance_research(raw_ledger,state_path,now=None):
                      "research_only":True,"paper_approved":False,"live_allowed":False}
                 state["records"].append({"id":sha(reg),"registration":reg})
         state["last_source_digest"]=scan["sha256"]
+    if extended:
+        state["catalog"]={"rules":list(RULES+GRID_RULES),"assets":list(ASSETS),
+                          "planned":len(ASSETS)*len(RULES+GRID_RULES)}
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_suffix(".tmp");temp.write_text(canonical(state)+"\n");temp.replace(path)
     return state
@@ -143,4 +169,4 @@ def summary(state):
         v["matched_active_returns"]=len(x)
         v["mean_costed_active_return"]=sum(x)/len(x) if x else None
     return {"schema":SCHEMA,"research_only":True,"paper_approved":False,"live_allowed":False,
-            "rules":list(RULES),"registrations":len(state.get("records",[])),"results":out}
+            "rules":state.get("catalog",{}).get("rules",list(RULES)),"planned_asset_rules":state.get("catalog",{}).get("planned",len(ASSETS)*len(RULES)), "registrations":len(state.get("records",[])),"results":out}
