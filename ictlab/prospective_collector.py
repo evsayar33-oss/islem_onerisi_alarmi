@@ -275,7 +275,11 @@ def collect(now=None,get=fetch_public):
                     failures[asset+"/PRIMARY_PROVIDER_ACCESS"]=(
                         "DUKASCOPY_BLOCKED_HTTP_"+str(code))
                     break
-                if day == days[-1] and len(queue)==len(days) and (code in (500,502,503,504) or isinstance(exc,requests.exceptions.Timeout)):
+                transient = (code in (500,502,503,504)
+                             or isinstance(exc,requests.exceptions.Timeout)
+                             or (isinstance(exc,requests.exceptions.ConnectionError)
+                                 and not isinstance(exc,requests.exceptions.SSLError)))
+                if day == days[-1] and len(queue)==len(days) and transient:
                     queue.append(day)
         if rows:
             datasets[asset]={"instrument":spec.binance or spec.dukascopy,

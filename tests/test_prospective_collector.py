@@ -127,6 +127,28 @@ class ProspectiveICT(unittest.TestCase):
         self.assertNotIn("XAU/2026-11-23",scan["failed_sources"])
         self.assertFalse(scan["paper_approved"])
 
+    def test_latest_socket_connection_reset_retries_once_but_tls_does_not(self):
+        import requests
+        now=datetime(2026,12,2,7,tzinfo=timezone.utc)
+        calls=[]
+        def get(url):
+            if "XAGUSD/2026/11/01/" in url:
+                calls.append(url)
+                if sum("XAGUSD" in url for url in calls)==1:
+                    raise requests.exceptions.ConnectionError("connection reset")
+                return duka_bytes()
+            if "XAUUSD/2026/11/01/" in url:
+                calls.append(url)
+                raise requests.exceptions.SSLError("certificate verification")
+            return None
+        scan=collect(now,get)
+        self.assertEqual(sum("XAGUSD" in url for url in calls),2)
+        self.assertEqual(sum("XAUUSD" in url for url in calls),1)
+        self.assertIn("XAG",scan["datasets"])
+        self.assertNotIn("XAU",scan["datasets"])
+        self.assertEqual(scan["failed_sources"]["XAU/2026-12-01"],"SSLError")
+        self.assertFalse(scan["paper_approved"])
+
     def test_inconsistent_ohlc_is_rejected_never_repaired(self):
         self.assertFalse(valid_candle(
             {"open":101,"high":100,"low":99,"close":100,"volume":1}))
