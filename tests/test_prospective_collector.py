@@ -55,14 +55,27 @@ class ProspectiveICT(unittest.TestCase):
             append(raw,capture(now+7*hour,future,"OTHER"))
             wrong=advance_research(raw,state,now+7*hour)
             self.assertTrue(all("result" not in r for r in wrong["records"]))
-            append(raw,capture(now+8*hour,future))
-            resolved=advance_research(raw,state,now+8*hour)
+            receipt=append(raw,capture(now+8*hour,future))["sha256"]
+            # Before the runner settles, the original source disappears.
+            # The later wrong-instrument capture must not hide valid evidence.
+            append(raw,capture(now+9*hour,future,"OTHER_AGAIN"))
+            resolved=advance_research(raw,state,now+9*hour)
             self.assertEqual(len(resolved["records"]),2)
             for r in resolved["records"]:
                 self.assertEqual(r["result"]["status"],"EXACT_REFERENCE_OPEN_TO_OPEN")
+                self.assertEqual(r["result"]["capture_sha256"],receipt)
                 self.assertAlmostEqual(r["result"]["costed_signal_return"],110/105-1-.001)
                 self.assertTrue(r["result"]["not_executable_fill"])
-            self.assertFalse(summary(resolved)["paper_approved"])
+            report=summary(resolved,source_scan={"datasets":{},"proxy_datasets":{"XAU_FUTURES_PROXY":{}},
+                                                   "failed_sources":{"XAU/PRIMARY_PROVIDER_ACCESS":"DUKASCOPY_BLOCKED_HTTP_403"}})
+            self.assertFalse(report["paper_approved"])
+            self.assertEqual(report["coverage_by_asset"]["BTC"]["exact_marked_rule_cells"],2)
+            self.assertEqual(report["coverage_by_asset"]["XAU"]["registered_rule_cells"],0)
+            self.assertEqual(report["coverage_by_asset"]["XAU"]["unregistered_rule_cells"],2)
+            self.assertEqual(report["coverage_by_asset"]["XAU"]["current_source_status"],
+                             "EXACT_SOURCE_MISSING_CONTEXT_PROXY_ONLY")
+            self.assertEqual(report["coverage_by_asset"]["XAU"]["current_source_failure_codes"],
+                             ["DUKASCOPY_BLOCKED_HTTP_403"])
 
     def test_first_seen_pending_expires_without_new_source(self):
         from ictlab.prospective_rules import advance_research

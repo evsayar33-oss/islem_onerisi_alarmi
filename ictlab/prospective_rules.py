@@ -5,6 +5,7 @@ not the old candle's close. CME proxies are deliberately excluded.
 """
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -97,27 +98,45 @@ def advance_research(raw_ledger,state_path,now=None,extended=False):
     for r in state["records"]:
         if sha(r["registration"])!=r["id"] or (r.get("result") and sha(r["result"])!=r.get("result_sha256")):
             raise ValueError("RESEARCH_RECEIPT_SHA_INVALID")
+    if extended:
+        state["catalog"]={"rules":list(RULES+GRID_RULES),"assets":list(ASSETS),
+                          "planned":len(ASSETS)*len(RULES+GRID_RULES)}
     captures=read(raw_ledger)
     if not captures:return state
     scan=captures[-1]
-    if stamp(scan["captured_utc"])>now:raise ValueError("SOURCE_AFTER_RESEARCH_CLOCK")
-    # Settle pending registrations only with a later, exact original source.
+    clocks=[stamp(capture["captured_utc"]) for capture in captures]
+    if clocks[-1]>now:raise ValueError("SOURCE_AFTER_RESEARCH_CLOCK")
+    parsed={}
+    # A new raw capture may omit a temporarily unavailable instrument or
+    # roll beyond the forecast window. Choose the first usable retained
+    # capture *after registration* and inside the declared grace period.
     for r in state["records"]:
         if r.get("result"):continue
         reg=r["registration"]
-        ds=scan.get("datasets",{}).get(reg["asset"],{})
         entry,exit_=stamp(reg["entry_utc"]),stamp(reg["exit_utc"])
+        registered=stamp(reg["registered_utc"])
+        first=max(bisect_right(clocks,registered),bisect_left(clocks,exit_+HOUR))
+        end=bisect_right(clocks,exit_+GRACE)
         result=None
-        if scan["sha256"]!=reg["source_sha256"] and stamp(scan["captured_utc"])>stamp(reg["registered_utc"]) and ds.get("instrument")==reg["instrument"]:
-            rows=data_rows(ds,stamp(scan["captured_utc"]))
+        if first<end:
             keys=[entry+i*HOUR for i in range(5)]
-            if now>=exit_+HOUR and all(k in rows for k in keys):
-                raw=rows[exit_]["open"]/rows[entry]["open"]-1
-                side=reg["side"]
-                result={"status":"EXACT_REFERENCE_OPEN_TO_OPEN","capture_sha256":scan["sha256"],
-                        "observed_utc":now.isoformat(),"gross_mark_return":raw,
-                        "costed_signal_return":side*raw-(reg["cost_bps"]/10000 if side else 0),
-                        "not_executable_fill":True}
+            for idx in range(first,end):
+                capture=captures[idx]
+                ds=capture.get("datasets",{}).get(reg["asset"],{})
+                if capture["sha256"]==reg["source_sha256"] or ds.get("instrument")!=reg["instrument"]:
+                    continue
+                cache_key=(idx,reg["asset"])
+                if cache_key not in parsed:
+                    parsed[cache_key]=data_rows(ds,clocks[idx])
+                rows=parsed[cache_key]
+                if all(k in rows for k in keys):
+                    raw=rows[exit_]["open"]/rows[entry]["open"]-1
+                    side=reg["side"]
+                    result={"status":"EXACT_REFERENCE_OPEN_TO_OPEN","capture_sha256":capture["sha256"],
+                            "observed_utc":now.isoformat(),"gross_mark_return":raw,
+                            "costed_signal_return":side*raw-(reg["cost_bps"]/10000 if side else 0),
+                            "not_executable_fill":True}
+                    break
         if result is None and now>exit_+GRACE:
             result={"status":"UNRESOLVED_EXACT_WINDOW","observed_utc":now.isoformat()}
         if result is not None:
@@ -144,15 +163,12 @@ def advance_research(raw_ledger,state_path,now=None,extended=False):
                      "research_only":True,"paper_approved":False,"live_allowed":False}
                 state["records"].append({"id":sha(reg),"registration":reg})
         state["last_source_digest"]=scan["sha256"]
-    if extended:
-        state["catalog"]={"rules":list(RULES+GRID_RULES),"assets":list(ASSETS),
-                          "planned":len(ASSETS)*len(RULES+GRID_RULES)}
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_suffix(".tmp");temp.write_text(canonical(state)+"\n");temp.replace(path)
     return state
 
 
-def summary(state):
+def summary(state, source_scan=None):
     out={}
     for r in state.get("records",[]):
         reg=r["registration"];key=reg["asset"]+":"+reg["rule"]
@@ -168,5 +184,30 @@ def summary(state):
         x=v.pop("costed_active_returns")
         v["matched_active_returns"]=len(x)
         v["mean_costed_active_return"]=sum(x)/len(x) if x else None
+    catalog=state.get("catalog",{})
+    rules=catalog.get("rules",list(RULES))
+    coverage={}
+    for asset in catalog.get("assets",list(ASSETS)):
+        rows=[out[asset+":"+rule] for rule in rules if asset+":"+rule in out]
+        item={"planned_rule_cells":len(rules),"registered_rule_cells":len(rows),
+              "unregistered_rule_cells":len(rules)-len(rows),
+              "exact_marked_rule_cells":sum(r["exact"]>0 for r in rows),
+              "pending_rule_cells":sum(r["pending"]>0 for r in rows)}
+        if source_scan is not None:
+            exact=source_scan.get("datasets",{}).get(asset,{})
+            proxy=asset+"_FUTURES_PROXY" in source_scan.get("proxy_datasets",{})
+            spec=ASSETS[asset]
+            if exact.get("instrument")== (spec.binance or spec.dukascopy):
+                item["current_source_status"]="EXACT_SOURCE_PRESENT"
+            elif proxy:
+                item["current_source_status"]="EXACT_SOURCE_MISSING_CONTEXT_PROXY_ONLY"
+            else:
+                item["current_source_status"]="EXACT_SOURCE_MISSING"
+            item["current_source_failure_codes"]=sorted({
+                str(value) for key,value in source_scan.get("failed_sources",{}).items()
+                if key.startswith(asset+"/")
+            })
+        coverage[asset]=item
     return {"schema":SCHEMA,"research_only":True,"paper_approved":False,"live_allowed":False,
-            "rules":state.get("catalog",{}).get("rules",list(RULES)),"planned_asset_rules":state.get("catalog",{}).get("planned",len(ASSETS)*len(RULES)), "registrations":len(state.get("records",[])),"results":out}
+            "rules":rules,"planned_asset_rules":catalog.get("planned",len(ASSETS)*len(RULES)),
+            "registrations":len(state.get("records",[])),"results":out,"coverage_by_asset":coverage}
