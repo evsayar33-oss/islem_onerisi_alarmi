@@ -138,3 +138,10 @@ Tam rapor: `reports/RESEARCH_REPORT.md`. Kısa özet:
 
 - Eski iki FVG kuralı korunur; genişletilmiş ayrı araştırma 3 ATR eşiği × 3 sinyal yaşı × 3 H4 ilişkisi × 2 yön mantığı (54 yeni kural) kullanır. `planned_asset_rules`, `registrations`, `results` alanları kontrol edilir.
 - Gerçek kaynak / tam saat penceresi yoksa sonuç üretilmez. Tarihsel 30 işlem koşulu PAPER/istatistiksel seçim için kalır; genişletilmiş FVG araştırması bu koşula bağlı değildir. Diğer tarihsel ICT koşulları ve parametreler bu 54 kuralın dışında kalır.
+
+
+## Araştırma kapsamı — ortak Superlab kontrolü
+
+- [Native research Actions](../../actions/workflows/native_strategy_research.yml): `research_scope.json` teknik, temel/olay, hesaplama, yön, işlem, sentez, bağımsız doğrulama ve kapasite boyutlarını ayırır. `IMPLEMENTATION_PRESENT_NOT_TEST_PROOF` gerçek test sonucu değildir.
+- Yerel veri yalnız kendi repo iş akışında; tek gerçek kaynak, sınırlı iş paketleri, mevcut guardian arşivi. PAPER ve LIVE onayından bağımsız.
+- Mevcut kapsam motorları kendi katalog ve ileri kanıt kapılarıyla çalışmaya devam eder.
