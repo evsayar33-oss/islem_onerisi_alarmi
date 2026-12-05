@@ -29,7 +29,7 @@ for a, ax in zip(["NQ", "SPX", "XAU"], axs):
            "fwd_total_R": round(fwd.R.sum(), 1)}
     for risk in (0.01, 0.02):
         eq = np.cumprod(1 + risk * fwd.R.values) if len(fwd) else np.array([1.0])
-        peak = np.maximum.accumulate(eq)
+        peak = np.maximum(1.0, np.maximum.accumulate(eq))
         out[f"fwd_1unit_{int(risk*100)}%"] = round(float(eq[-1]), 3)
         out[f"fwd_maxDD_{int(risk*100)}%"] = round(float(((peak - eq) / peak).max() * 100), 1)
         if len(fwd):

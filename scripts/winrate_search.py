@@ -187,7 +187,7 @@ def run(key: str, p: ResearchParams) -> dict:
             pre, hold = tr[tr.entry_time < cut], tr[tr.entry_time >= cut]
             eq1 = np.cumprod(1 + 0.01 * hold.R.values) if len(hold) else np.array([1.0])
             eq2 = np.cumprod(1 + 0.02 * hold.R.values) if len(hold) else np.array([1.0])
-            pk = np.maximum.accumulate(eq1)
+            pk = np.maximum(1.0, np.maximum.accumulate(eq1))
             row.update({
                 "entry": c["entry"], "stop": c["stop"], "rr": float(c["rr"]), "mgmt": c["mgmt"],
                 "be_wr": 1 / (1 + float(c["rr"])),

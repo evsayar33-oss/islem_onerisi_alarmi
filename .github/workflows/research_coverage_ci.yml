@@ -6,7 +6,13 @@ on:
     paths:
       - 'tests/test_coverage_continuity.py'
       - 'tests/test_prospective_collector.py'
+      - 'tests/test_core.py'
       - 'ictlab/prospective_collector.py'
+      - 'ictlab/research.py'
+      - 'scripts/forward_test.py'
+      - 'scripts/rule_search.py'
+      - 'scripts/stages_common.py'
+      - 'scripts/winrate_search.py'
       - '.github/workflows/research_coverage_ci.yml'
 permissions:
   contents: read
@@ -24,3 +30,4 @@ jobs:
       - run: python -m pip install -r requirements.txt pytest
       - run: python -m unittest discover -s tests -p test_coverage_continuity.py -v
       - run: python -m unittest discover -s tests -p test_prospective_collector.py -v
+      - run: python -m pytest -q tests/test_core.py::test_drawdown_includes_the_starting_equity

@@ -51,7 +51,7 @@ def growth(r: np.ndarray, risk: float) -> tuple[float, float]:
     if r.size == 0:
         return 1.0, 0.0
     eq = np.cumprod(1 + risk * r)
-    peak = np.maximum.accumulate(eq)
+    peak = np.maximum(1.0, np.maximum.accumulate(eq))
     return float(eq[-1]), float(((peak - eq) / peak).max() * 100)
 
 

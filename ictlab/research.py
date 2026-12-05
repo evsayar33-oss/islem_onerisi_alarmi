@@ -398,7 +398,7 @@ def detail(res: dict, row: pd.Series) -> dict:
         "regime": regime_breakdown(res["ctx"], tr),
         "session": session_breakdown(res["ctx"], tr),
         "pd": premium_discount(res["ctx"], tr),
-        "max_dd": float((eq.cummax() - eq).max()) if len(eq) else 0.0,
+        "max_dd": float((eq.cummax().clip(lower=0.0) - eq).max()) if len(eq) else 0.0,
         "long_exp": float(tr.loc[tr["dir"] == 1, "R"].mean()) if (tr["dir"] == 1).any() else np.nan,
         "short_exp": float(tr.loc[tr["dir"] == -1, "R"].mean()) if (tr["dir"] == -1).any()
         else np.nan,
