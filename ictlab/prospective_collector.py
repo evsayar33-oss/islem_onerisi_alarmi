@@ -15,6 +15,7 @@ import csv
 import hashlib
 import io
 import json
+import lzma
 import math
 import zipfile
 from collections import Counter
@@ -73,7 +74,7 @@ def binance_rows(raw, day, observed):
             payload = fh.read(MAX_RAW_BYTES + 1)
     if len(payload) > MAX_RAW_BYTES:
         raise ValueError("BINANCE_UNCOMPRESSED_OVERSIZE")
-    rows = []
+    rows = {}
     for row in csv.reader(io.StringIO(payload.decode("utf-8-sig"))):
         if len(row) < 7:
             continue
@@ -87,32 +88,52 @@ def binance_rows(raw, day, observed):
         except (OverflowError, ValueError, TypeError, OSError):
             continue
         if (opened.date()!=day or opened+timedelta(hours=1)>observed
-                or opened.minute!=0 or opened.second!=0
+                or opened.minute!=0 or opened.second!=0 or opened.microsecond!=0
                 or not valid_candle(bar)):
             continue
-        rows.append({"open_utc": opened.isoformat(),
-                     **{k:round(float(v), 8) for k,v in bar.items()}})
-    return sorted(rows,key=lambda x:x["open_utc"])
+        key=opened.isoformat()
+        candle={"open_utc":key, **{k:round(float(v),8) for k,v in bar.items()}}
+        if key in rows and rows[key]!=candle:
+            raise ValueError("BINANCE_CONFLICTING_DUPLICATE_BAR")
+        rows[key]=candle
+    return [rows[k] for k in sorted(rows)]
 
 
 def dukascopy_rows(raw,day,observed,symbol):
+    # Bounded decode: exactly the daily minute-file record width.
+    try:
+        decoder=lzma.LZMADecompressor()
+        data=decoder.decompress(raw,max_length=24*1440+1)
+    except lzma.LZMAError as exc:
+        raise ValueError("DUKASCOPY_INVALID_ARCHIVE") from exc
+    if len(data)>24*1440 or len(data)%24 or not decoder.eof or decoder.unused_data:
+        raise ValueError("DUKASCOPY_INVALID_MINUTE_FILE")
     midnight = datetime(day.year,day.month,day.day,tzinfo=timezone.utc)
     frame=decode_dukascopy_candles(raw,midnight,DUKA_DIVISOR[symbol])
     if frame.empty:
         return []
-    if not frame.index.is_monotonic_increasing:
-        frame=frame.sort_index()
-    candles=frame.resample("1h",label="left",closed="left").agg({
-        "open":"first","high":"max","low":"min","close":"last","volume":"sum"})
+    if frame.index.has_duplicates:
+        raise ValueError("DUKASCOPY_DUPLICATE_MINUTE")
+    frame=frame.sort_index()
     out=[]
-    for stamp,row in candles.dropna().iterrows():
+    for stamp,group in frame.groupby(frame.index.floor("h")):
         opened=stamp.to_pydatetime().astimezone(timezone.utc)
-        values=row.to_dict()
-        if (opened.date()!=day or opened+timedelta(hours=1)>observed
-                or not valid_candle(values)):
+        if opened.date()!=day or opened+timedelta(hours=1)>observed:
             continue
-        out.append({"open_utc":opened.isoformat(),
-                    **{k:round(float(v),8) for k,v in values.items()}})
+        # A partial minute set can understate hourly highs/lows and volume.
+        # Only a complete exact 60-minute grid forms a 1h prospective candle.
+        expected=pd.date_range(stamp,periods=60,freq="min")
+        if not group.index.equals(expected):
+            continue
+        if not all(valid_candle(x) for x in group.to_dict("records")):
+            continue
+        values={"open":group.iloc[0]["open"],"high":group["high"].max(),
+                "low":group["low"].min(),"close":group.iloc[-1]["close"],
+                "volume":group["volume"].sum()}
+        if valid_candle(values):
+            out.append({"open_utc":opened.isoformat(),
+                        **{k:round(float(v),8) for k,v in values.items()},
+                        "source_minute_count":60})
     return out
 
 
@@ -298,6 +319,7 @@ def collect(now=None,get=fetch_public):
             "datasets":datasets,"proxy_datasets":proxies,
             "failed_sources":failures,
             "no_synthetic_intervals":True,
+            "dukascopy_hourly_quality":"EXACT_60_VALID_UNIQUE_MINUTES_V2",
             "historical_fetched_later_not_retroactive_first_seen_signal":True,
             "research_only":True,"paper_approved":False,"live_allowed":False}
 
@@ -331,7 +353,10 @@ def append(path,scan):
                            "raw_sha":v["provider_sha256"],
                            "instrument":v["symbol"]}
                    for asset,v in scan.get("proxy_datasets",{}).items()}
-    key=sha({"primary_exact":summary,"independent_context_proxy":proxy_summary})
+    digest_input={"primary_exact":summary,"independent_context_proxy":proxy_summary}
+    if any(v.get("instrument") in DUKA_DIVISOR for v in scan["datasets"].values()):
+        digest_input["dukascopy_hourly_quality"]=scan.get("dukascopy_hourly_quality")
+    key=sha(digest_input)
     if old and old[-1].get("input_digest")==key:
         return {"status":"IDENTICAL_SOURCE_NO_DUPLICATE_EVENT","records":len(old)}
     row=dict(scan)

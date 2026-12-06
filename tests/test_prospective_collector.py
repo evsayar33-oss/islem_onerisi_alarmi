@@ -24,9 +24,9 @@ def zip_klines(day, microseconds=True):
     return buf.getvalue()
 
 
-def duka_bytes():
+def duka_bytes(minutes=range(60)):
     # Real Dukascopy file layout: 24 bytes per candle, big endian.
-    return lzma.compress(struct.pack(">iiiiif",3600,100000,104000,98000,106000,25.0))
+    return lzma.compress(b"".join(struct.pack(">iiiiif",3600+i*60,100000,104000,98000,106000,25.0) for i in minutes))
 
 
 class ProspectiveICT(unittest.TestCase):
@@ -192,6 +192,21 @@ class ProspectiveICT(unittest.TestCase):
         self.assertEqual(rows[0]["open_utc"],"2026-11-23T01:00:00+00:00")
         self.assertEqual(rows[0]["open"],100.0)
         self.assertEqual(rows[0]["high"],106.0)
+
+    def test_old_dukascopy_hour_cannot_settle_new_prospective_window(self):
+        from ictlab.prospective_rules import data_rows
+        bar={"open_utc":"2026-11-23T01:00:00+00:00","open":100,"high":106,
+             "low":98,"close":104,"volume":25}
+        observed=datetime(2026,11,24,10,tzinfo=timezone.utc)
+        self.assertEqual(data_rows({"instrument":"XAUUSD","bars":[bar]},observed),{})
+        self.assertEqual(len(data_rows({"instrument":"XAUUSD","bars":[dict(bar,source_minute_count=60)]},observed)),1)
+
+    def test_incomplete_dukascopy_hour_is_not_exact(self):
+        day=date(2026,11,23)
+        observed=datetime(2026,11,24,10,tzinfo=timezone.utc)
+        self.assertEqual(dukascopy_rows(duka_bytes(range(59)),day,observed,"XAUUSD"),[])
+        with self.assertRaisesRegex(ValueError,"DUKASCOPY_DUPLICATE_MINUTE"):
+            dukascopy_rows(duka_bytes([*range(60),59]),day,observed,"XAUUSD")
 
     def test_fake_provider_missing_is_explicit_not_imputed(self):
         now=datetime(2026,11,24,10,tzinfo=timezone.utc)

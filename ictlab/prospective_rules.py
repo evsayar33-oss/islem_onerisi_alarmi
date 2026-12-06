@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from ictlab.config import ASSETS
+from ictlab.data import DUKA_DIVISOR
 from ictlab.prospective_collector import canonical, read, sha, valid_candle
 
 SCHEMA = "ICT.first_seen_fvg_research.v1"
@@ -36,6 +37,10 @@ def stamp(s):
 def data_rows(dataset, now):
     out={}
     for bar in dataset.get("bars",[]):
+        # Old sealed partial-minute evidence remains readable, but new
+        # registrations/settlements need an explicit complete hourly receipt.
+        if dataset.get("instrument") in DUKA_DIVISOR and bar.get("source_minute_count")!=60:
+            continue
         t=stamp(bar["open_utc"])
         if t+HOUR<=now and valid_candle(bar):
             if t in out:raise ValueError("DUPLICATE_SOURCE_BAR")

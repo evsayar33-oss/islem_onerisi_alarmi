@@ -8,7 +8,7 @@ on:
       - 'ictlab/prospective_rules.py'
       - 'tests/test_prospective_collector.py'
   push:
-    branches: ['ccr-3c5384a8-621y97']
+    branches: ['ccr-3c5384a8-621y97', 'fix/ict-hourly-integrity-*']
     paths:
       - '.github/workflows/ict_prospective_evidence.yml'
       - 'ictlab/prospective_collector.py'
@@ -43,7 +43,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_prospective_collector.py' -v
           python -m py_compile ictlab/prospective_collector.py
       - name: Restore ONLY separate first-observed raw evidence state
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/ccr-3c5384a8-621y97' && github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -58,7 +58,7 @@ jobs:
           mkdir -p "$ROOT/observations/ict"
           echo "ICT_RESEARCH_STATE=$ROOT" >> "$GITHUB_ENV"
       - name: Collect real last two UTC days for each of six ORIGINAL ICT assets
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/ccr-3c5384a8-621y97' && github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -67,7 +67,7 @@ jobs:
             --out out/ict_real_data
           cat out/ict_real_data/report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve SHA-linked observations and current acquisition status
-        if: always() && github.event_name != 'pull_request' && env.ICT_RESEARCH_STATE != ''
+        if: always() && github.ref == 'refs/heads/ccr-3c5384a8-621y97' && github.event_name != 'pull_request' && env.ICT_RESEARCH_STATE != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -87,7 +87,7 @@ jobs:
             git -C "$ROOT" push origin HEAD:refs/heads/research/ict-firstseen-ohlcv
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.ref == 'refs/heads/ccr-3c5384a8-621y97' && github.event_name != 'pull_request'
         with:
           name: ict-six-asset-real-1h-${{ github.run_id }}
           path: out/ict_real_data/
