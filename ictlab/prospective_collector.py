@@ -31,6 +31,7 @@ from ictlab.data import DUKA_DIVISOR, decode_dukascopy_candles
 SCHEMA = "ICT.prospective_real_market_data.v1"
 ENDPOINT = "https://datafeed.dukascopy.com/datafeed"
 BINANCE = "https://data.binance.vision/data/spot/daily/klines"
+BINANCE_PUBLIC_KLINES = "https://data-api.binance.vision/api/v3/klines"
 MAX_COMPRESSED_BYTES = 4000000
 MAX_RAW_BYTES = 12000000
 
@@ -97,6 +98,28 @@ def binance_rows(raw, day, observed):
             raise ValueError("BINANCE_CONFLICTING_DUPLICATE_BAR")
         rows[key]=candle
     return [rows[k] for k in sorted(rows)]
+
+
+def binance_recent_rows(raw, start, cutoff):
+    """Official public Spot API. Validate explicit millisecond close time."""
+    data=json.loads(raw)
+    if not isinstance(data,list) or len(data)>48:raise ValueError("BINANCE_PUBLIC_RESPONSE")
+    out={}
+    for row in data:
+        if not isinstance(row,list) or len(row)!=12 or type(row[0]) is not int or type(row[6]) is not int:
+            raise ValueError("BINANCE_PUBLIC_KLINE_SCHEMA")
+        ms=row[0]
+        opened=datetime.fromtimestamp(ms/1000,timezone.utc)
+        if ms%3600000 or row[6]!=ms+3599999:
+            raise ValueError("BINANCE_PUBLIC_KLINE_TIME")
+        if not start<=opened or opened+timedelta(hours=1)>cutoff:
+            continue
+        values={k:float(v) for k,v in zip(("open","high","low","close","volume"),row[1:6])}
+        if not valid_candle(values):raise ValueError("BINANCE_PUBLIC_KLINE_OHLC")
+        key=opened.isoformat()
+        if key in out:raise ValueError("BINANCE_PUBLIC_DUPLICATE_HOUR")
+        out[key]={"open_utc":key,**{k:round(v,8) for k,v in values.items()}}
+    return [out[k] for k in sorted(out)]
 
 
 def dukascopy_rows(raw,day,observed,symbol):
@@ -292,6 +315,9 @@ def collect(now=None,get=fetch_public):
                 # A real 403 access denial or 429 throttling is not a
                 # market holiday. Do not hammer every historical day and
                 # misclassify blocked provider access as 'no session'.
+                if spec.binance and code in (403,429,451):
+                    failures[asset+"/PRIMARY_PROVIDER_ACCESS"]="BINANCE_ARCHIVE_BLOCKED_HTTP_"+str(code)
+                    break
                 if not spec.binance and code in (403,429):
                     failures[asset+"/PRIMARY_PROVIDER_ACCESS"]=(
                         "DUKASCOPY_BLOCKED_HTTP_"+str(code))
@@ -302,6 +328,28 @@ def collect(now=None,get=fetch_public):
                                  and not isinstance(exc,requests.exceptions.SSLError)))
                 if day == days[-1] and len(queue)==len(days) and transient:
                     queue.append(day)
+        if spec.binance and asset+"/PRIMARY_PROVIDER_ACCESS" not in failures:
+            # A small conservative buffer after each hour's close. Use the
+            # official market-data-only endpoint and preserve archive values.
+            cutoff=(now-timedelta(minutes=2)).replace(minute=0,second=0,microsecond=0)
+            start=cutoff-timedelta(hours=48)
+            url=(BINANCE_PUBLIC_KLINES+"?symbol="+spec.binance+"&interval=1h&limit=48"
+                 +"&startTime="+str(int(start.timestamp()*1000))+"&endTime="+str(int(cutoff.timestamp()*1000)-1))
+            try:
+                blob=get(url)
+                if blob is None:raise ValueError("BINANCE_PUBLIC_NOT_PUBLISHED")
+                recent=binance_recent_rows(blob,start,cutoff)
+                if not recent:raise ValueError("BINANCE_PUBLIC_NO_COMPLETE_BARS")
+                # A disagreement is a source-quality event, not permission to
+                # revise a sealed archive or mix conflicting quotes.
+                if any(row["open_utc"] in rows and rows[row["open_utc"]]!=row for row in recent):
+                    raise ValueError("BINANCE_PUBLIC_ARCHIVE_CONFLICT")
+                provenance.append({"provider":"BINANCE_SPOT_PUBLIC_KLINES","start_utc":start.isoformat(),
+                                   "cutoff_utc":cutoff.isoformat(),"raw_sha256":hashlib.sha256(blob).hexdigest(),"url":url})
+                for row in recent:rows.setdefault(row["open_utc"],row)
+            except (requests.RequestException,ValueError,TypeError,KeyError,OSError,OverflowError) as exc:
+                code=getattr(getattr(exc,"response",None),"status_code",None)
+                failures[asset+"/BINANCE_PUBLIC_KLINES"]="HTTP_"+str(code) if code else str(exc) if isinstance(exc,ValueError) else type(exc).__name__
         if rows:
             datasets[asset]={"instrument":spec.binance or spec.dukascopy,
                               "source_recorded_utc":now.isoformat(),
@@ -427,7 +475,7 @@ def main():
     (out/"source_report.json").write_text(
         json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     lines=["# ICT real-data collection; six original assets",
-           "Crypto: previous two UTC dates; US index/metals: previous three weekdays (calendar candidates only).",
+           "Crypto: previous two UTC dates plus official verified closed Spot API bars; US index/metals: previous three weekdays (calendar candidates only).",
            "Each candle requires real provider bytes. Earlier prices are NOT retroactive first-seen signals.",
            "Markets with valid bars: "+", ".join(result["datasets"]),
            "Independent CME futures CONTEXT PROXIES (not CFD replacements): "+
