@@ -22,6 +22,7 @@ GRID=tuple((a,w,h,rev) for a in (.05,.10,.20) for w in (3,6,12) for h in ("ANY",
 def grid_id(a,w,h,rev):
     return f"FVG_ATR_{a:g}_AGE_{w}_H4_{h}"+("_REVERSE" if rev else "")
 GRID_RULES=tuple(grid_id(*x) for x in GRID)
+LONG_RULES={f"{rule}_HOLD_{h}H":(rule,h) for rule in RULES for h in (12,24)}
 HOUR = timedelta(hours=1)
 MAX_SIGNAL_AGE = timedelta(hours=30)
 GRACE = timedelta(hours=72)
@@ -92,6 +93,8 @@ def signals(rows, now, extended=False):
             if mode=="AGREE" and h4!=direction:direction=0
             if mode=="OPPOSE" and h4!=-direction:direction=0
             result[grid_id(threshold,age,mode,reverse)]=-direction if reverse else direction
+        for name,(base,_) in LONG_RULES.items():
+            result[name]=result[base]
     return result,last
 
 
@@ -104,8 +107,8 @@ def advance_research(raw_ledger,state_path,now=None,extended=False):
         if sha(r["registration"])!=r["id"] or (r.get("result") and sha(r["result"])!=r.get("result_sha256")):
             raise ValueError("RESEARCH_RECEIPT_SHA_INVALID")
     if extended:
-        state["catalog"]={"rules":list(RULES+GRID_RULES),"assets":list(ASSETS),
-                          "planned":len(ASSETS)*len(RULES+GRID_RULES)}
+        state["catalog"]={"rules":list(RULES+GRID_RULES+tuple(LONG_RULES)),"assets":list(ASSETS),
+                          "planned":len(ASSETS)*len(RULES+GRID_RULES+tuple(LONG_RULES))}
     captures=read(raw_ledger)
     if not captures:return state
     scan=captures[-1]
@@ -124,7 +127,9 @@ def advance_research(raw_ledger,state_path,now=None,extended=False):
         end=bisect_right(clocks,exit_+GRACE)
         result=None
         if first<end:
-            keys=[entry+i*HOUR for i in range(5)]
+            duration=LONG_RULES.get(reg["rule"],(None,4))[1]
+            if exit_-entry!=duration*HOUR:raise ValueError("INVALID_REGISTERED_HORIZON")
+            keys=[entry+i*HOUR for i in range(duration+1)]
             for idx in range(first,end):
                 capture=captures[idx]
                 ds=capture.get("datasets",{}).get(reg["asset"],{})
@@ -164,7 +169,7 @@ def advance_research(raw_ledger,state_path,now=None,extended=False):
                 reg={"asset":asset,"instrument":ds["instrument"],"rule":rule,"side":side,
                      "registered_utc":now.isoformat(),"source_sha256":scan["sha256"],
                      "feature_bar_utc":last.isoformat(),"entry_utc":entry.isoformat(),
-                     "exit_utc":(entry+4*HOUR).isoformat(),"cost_bps":spec.cost_bps,
+                     "exit_utc":(entry+LONG_RULES.get(rule,(None,4))[1]*HOUR).isoformat(),"cost_bps":spec.cost_bps,
                      "research_only":True,"paper_approved":False,"live_allowed":False}
                 state["records"].append({"id":sha(reg),"registration":reg})
         state["last_source_digest"]=scan["sha256"]
