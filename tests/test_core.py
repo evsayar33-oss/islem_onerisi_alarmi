@@ -225,3 +225,23 @@ def test_enumeration_prunes_and_names():
            for m, k in zip(masks[:200], kmasks[:200])]
     assert min(int(s.sum()) for s in sel) >= 30
     assert combo_name(int(masks[0]), int(kmasks[0])).startswith("H1:")
+
+
+def test_drawdown_includes_the_starting_equity(monkeypatch):
+    from ictlab import research
+    from scripts.rule_search import growth as rule_growth
+    from scripts.stages_common import growth as study_growth
+
+    returns = np.array([-1.0, -1.0, 3.0])
+    for growth in (rule_growth, study_growth):
+        equity, drawdown = growth(returns, 0.1)
+        assert equity == pytest.approx(1.053)
+        assert drawdown == pytest.approx(19.0)
+
+    trades = pd.DataFrame({"R": returns, "dir": [1, 1, 1]})
+    monkeypatch.setattr(research, "replay_trades", lambda *args: trades)
+    for name in ("yearly_breakdown", "regime_breakdown", "session_breakdown", "premium_discount"):
+        monkeypatch.setattr(research, name, lambda *args: pd.DataFrame())
+    state = {"ctx": None, "R": None, "XB": None, "FB": None}
+    selection = pd.Series({"mask": 0, "kmask": 0, "cfg": 0, "e": 0})
+    assert research.detail(state, selection)["max_dd"] == pytest.approx(2.0)
