@@ -77,6 +77,28 @@ class ProspectiveICT(unittest.TestCase):
             self.assertEqual(report["coverage_by_asset"]["XAU"]["current_source_failure_codes"],
                              ["DUKASCOPY_BLOCKED_HTTP_403"])
 
+    def test_extended_horizons_frozen_and_require_complete_window(self):
+        from ictlab.prospective_rules import advance_research,LONG_RULES
+        now=datetime(2026,11,29,8,tzinfo=timezone.utc)
+        hour=timedelta(hours=1)
+        def capture(at,start,n):
+            rows=[{"open_utc":(start+i*hour).isoformat(),"open":100+i,"high":101+i,"low":99+i,"close":100+i,"volume":10} for i in range(n)]
+            return {"schema":SCHEMA,"captured_utc":at.isoformat(),"datasets":{"BTC":{"instrument":"BTCUSDT",
+                "bars":rows,"latest_complete_bar":rows[-1]["open_utc"],"provider_provenance":[{"raw_sha256":sha(rows)}]}},"proxy_datasets":{},"failed_sources":{}}
+        with tempfile.TemporaryDirectory() as d:
+            raw=Path(d)/"ledger.jsonl";state=Path(d)/"state.json"
+            append(raw,capture(now,now-30*hour,30))
+            s=advance_research(raw,state,now,extended=True)
+            long=[r for r in s["records"] if r["registration"]["rule"] in LONG_RULES]
+            self.assertEqual(len(long),4)
+            ids={r["id"] for r in long}
+            append(raw,capture(now+6*hour,now+hour,5))
+            s=advance_research(raw,state,now+6*hour,extended=True)
+            self.assertTrue(all("result" not in r for r in s["records"] if r["id"] in ids))
+            append(raw,capture(now+27*hour,now+hour,25))
+            s=advance_research(raw,state,now+27*hour,extended=True)
+            self.assertTrue(all(r["result"]["status"]=="EXACT_REFERENCE_OPEN_TO_OPEN" for r in s["records"] if r["id"] in ids))
+
     def test_first_seen_pending_expires_without_new_source(self):
         from ictlab.prospective_rules import advance_research
         now=datetime(2026,11,29,8,tzinfo=timezone.utc)
