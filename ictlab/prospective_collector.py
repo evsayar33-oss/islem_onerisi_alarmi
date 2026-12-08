@@ -344,12 +344,12 @@ def append(path,scan):
     old=read(path)
     if scan.get("schema")!=SCHEMA or (not scan["datasets"] and not scan.get("proxy_datasets")):
         return {"status":"NO_REAL_COMPLETE_BARS_NO_APPEND","records":len(old)}
-    summary={asset: {"latest":v["latest_complete_bar"],
+    summary={asset: {"latest":v["latest_complete_bar"],"instrument":v.get("instrument"),
                      "raw_sha": [k["raw_sha256"] for k in v["provider_provenance"]]}
              for asset,v in scan["datasets"].items()}
     # Independent proxy source digests cannot silently mutate original
     # instrument truth; recording any new provider data never makes a trade.
-    proxy_summary={asset: {"latest":v["latest_complete_bar"],
+    proxy_summary={asset: {"latest":v["latest_complete_bar"],"instrument":v.get("instrument"),
                            "raw_sha":v["provider_sha256"],
                            "instrument":v["symbol"]}
                    for asset,v in scan.get("proxy_datasets",{}).items()}
@@ -416,6 +416,13 @@ def main():
                          "research_only":True,"paper_approved":False,"live_allowed":False}
         print("ICT_RESEARCH_ERROR",type(exc).__name__,str(exc))
     (out/"forward_research.json").write_text(json.dumps(research_report,indent=2)+"\n")
+    # New session-aware formulas never rewrite the original clock-based lane.
+    from ictlab.session_research import publish, advance
+    session_path=Path(args.ledger).with_name("session_replay_latest.json")
+    session=publish(args.ledger,session_path)
+    (out/"session_replay.json").write_text(canonical(session)+"\n")
+    state=advance(args.ledger,Path(args.ledger).with_name("session_forward.json"))
+    (out/"session_forward.json").write_text(canonical(state)+"\n")
     snapshot={"scan":result,"registry":report}
     (out/"source_report.json").write_text(
         json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
