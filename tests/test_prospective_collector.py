@@ -322,3 +322,25 @@ class ProspectiveICT(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+class PublicSpotKlinesTests(unittest.TestCase):
+    def test_exact_completed_closed_timestamp_and_no_synthetic(self):
+        from ictlab.prospective_collector import binance_recent_rows
+        now=datetime(2026,12,8,7,tzinfo=timezone.utc)
+        def row(t):
+            ms=int(t.timestamp()*1000)
+            return [ms,"100","102","99","101","20",ms+3599999,"0",1,"0","0","0"]
+        r=[row(now-timedelta(hours=1)),row(now)]
+        parsed=binance_recent_rows(json.dumps(r).encode(),now-timedelta(days=2),now)
+        self.assertEqual(len(parsed),1)
+        self.assertEqual(parsed[0]["open_utc"],(now-timedelta(hours=1)).isoformat())
+        r[0][6]-=1
+        with self.assertRaises(ValueError):binance_recent_rows(json.dumps(r).encode(),now-timedelta(days=2),now)
+    def test_same_identity_can_fill_today_no_archive_needed(self):
+        now=datetime(2026,12,8,7,15,tzinfo=timezone.utc)
+        t=int(now.replace(minute=0).timestamp()*1000)-3600000
+        blob=json.dumps([[t,"100","102","99","101","20",t+3599999,"0",1,"0","0","0"]]).encode()
+        scan=collect(now,lambda u:blob if "data-api.binance.vision" in u and "BTCUSDT" in u else None)
+        self.assertTrue(scan["datasets"]["BTC"]["instrument"]=="BTCUSDT")
+        self.assertEqual(scan["datasets"]["BTC"]["provider_provenance"][0]["provider"],"BINANCE_SPOT_PUBLIC_KLINES")
+        self.assertNotIn("ETH",scan["datasets"])

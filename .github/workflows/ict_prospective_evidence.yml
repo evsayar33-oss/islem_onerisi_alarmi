@@ -20,6 +20,7 @@ on:
       - 'tests/test_session_research.py'
   schedule:
     - cron: '15 9 * * *'
+    - cron: '15 14 * * *' # complete same-day Spot bars also feed frozen marks
     - cron: '45 18 * * *' # second source acquisition if the earlier public archive was unavailable
 permissions:
   contents: write
