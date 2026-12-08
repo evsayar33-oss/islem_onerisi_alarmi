@@ -1,11 +1,11 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-07T20:09:52.569843+00:00",
+  "observed_at": "2026-12-08T07:29:06.557219+00:00",
   "metrics": {
-    "repository_bytes": 1634304,
+    "repository_bytes": 1680384,
     "cache_bytes": 0,
-    "artifact_bytes": 689316,
-    "artifact_count": 67,
+    "artifact_bytes": 780601,
+    "artifact_count": 74,
     "release_count": 0,
     "release_asset_bytes": 0
   },
@@ -44,6 +44,6 @@
     "checkpoint_uncompressed_bytes": 603979776
   },
   "large_files": [],
-  "default_branch_commit_age_days": 1,
+  "default_branch_commit_age_days": 0,
   "status": "ok"
 }
