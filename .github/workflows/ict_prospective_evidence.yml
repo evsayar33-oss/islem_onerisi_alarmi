@@ -7,6 +7,8 @@ on:
       - 'ictlab/prospective_collector.py'
       - 'ictlab/prospective_rules.py'
       - 'tests/test_prospective_collector.py'
+      - 'ictlab/session_research.py'
+      - 'tests/test_session_research.py'
   push:
     branches: ['ccr-3c5384a8-621y97', 'fix/ict-hourly-integrity-*']
     paths:
@@ -14,6 +16,8 @@ on:
       - 'ictlab/prospective_collector.py'
       - 'ictlab/prospective_rules.py'
       - 'tests/test_prospective_collector.py'
+      - 'ictlab/session_research.py'
+      - 'tests/test_session_research.py'
   schedule:
     - cron: '15 9 * * *'
     - cron: '45 18 * * *' # second source acquisition if the earlier public archive was unavailable
@@ -41,7 +45,8 @@ jobs:
       - name: Offline genuine-price and SHA-chain regressions
         run: |
           python -m unittest discover -s tests -p 'test_prospective_collector.py' -v
-          python -m py_compile ictlab/prospective_collector.py
+          python -m unittest discover -s tests -p 'test_session_research.py' -v
+          python -m py_compile ictlab/prospective_collector.py ictlab/session_research.py
       - name: Restore ONLY separate first-observed raw evidence state
         if: github.ref == 'refs/heads/ccr-3c5384a8-621y97' && github.event_name != 'pull_request'
         shell: bash
@@ -80,6 +85,9 @@ jobs:
           if test -f "$ROOT/observations/ict/first_seen_fvg_research.json"; then
             git -C "$ROOT" add observations/ict/first_seen_fvg_research.json
           fi
+          for file in session_replay_latest.json session_forward.json; do
+            if test -f "$ROOT/observations/ict/$file"; then git -C "$ROOT" add "observations/ict/$file"; fi
+          done
           if git -C "$ROOT" diff --cached --quiet; then
             echo 'NO_NEW_COMPLETE_MARKET_CANDLES' >> "$GITHUB_STEP_SUMMARY"
           else
