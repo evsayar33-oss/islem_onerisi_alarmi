@@ -1,8 +1,8 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-10T12:45:46.315649+00:00",
+  "observed_at": "2026-12-10T23:29:19.384319+00:00",
   "metrics": {
-    "repository_bytes": 2064384,
+    "repository_bytes": 2088960,
     "cache_bytes": 0,
     "artifact_bytes": 1173073,
     "artifact_count": 94,
