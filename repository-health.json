@@ -1,8 +1,8 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-11T21:04:03.570503+00:00",
+  "observed_at": "2026-12-11T23:53:58.765453+00:00",
   "metrics": {
-    "repository_bytes": 2190336,
+    "repository_bytes": 2222080,
     "cache_bytes": 0,
     "artifact_bytes": 1329635,
     "artifact_count": 101,
@@ -62,9 +62,9 @@
     "schema": 1,
     "samples": [
       {
-        "observed_at": "2026-12-11T21:04:03.570503+00:00",
+        "observed_at": "2026-12-11T23:53:58.765453+00:00",
         "metrics": {
-          "repository_bytes": 2190336,
+          "repository_bytes": 2222080,
           "cache_bytes": 0,
           "artifact_bytes": 1329635,
           "release_asset_bytes": 0
@@ -96,7 +96,7 @@
       "repository_bytes": {
         "samples": 1,
         "intervals": 0,
-        "current_bytes": 2190336,
+        "current_bytes": 2222080,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       }
@@ -214,9 +214,9 @@
         "rows": [],
         "sha256": "27b9c12de26e2facfc47a92fdaead4e57ef4fe400d07d38815a73cea8ca894d6"
       },
-      "3bd450d1ac37043fe4b3287b000d34e3ed79ec3d": {
+      "cca9d406a0a5ba31329da612173718ea58c742d0": {
         "rows": [],
-        "sha256": "034b909bc3d49943884a9ce6bd0eaf3450daa60c34ae94e4a3b3a1e7f31919b5"
+        "sha256": "7bc1cfbdee553b784e6a8eb8e3f0414b2371422585d503e8a67c983bdc86095b"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -253,8 +253,8 @@
     }
   },
   "branch_tree_scan": {
-    "fetched": 3,
-    "reused": 33,
+    "fetched": 1,
+    "reused": 35,
     "incomplete": 0,
     "cached_heads": 36
   },
