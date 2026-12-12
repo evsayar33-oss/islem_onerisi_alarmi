@@ -182,18 +182,25 @@ def summary(state, source_scan=None):
     out={}
     for r in state.get("records",[]):
         reg=r["registration"];key=reg["asset"]+":"+reg["rule"]
-        m=out.setdefault(key,{"registered":0,"active_signals":0,"exact":0,"unresolved":0,"pending":0,"costed_active_returns":[]})
+        m=out.setdefault(key,{"registered":0,"active_signals":0,"exact":0,"unresolved":0,"pending":0,"costed_active_returns":[],"extra_stress_cost_sum":0.0})
         m["registered"]+=1;m["active_signals"]+=int(reg["side"]!=0)
         result=r.get("result",{})
         if result.get("status")=="EXACT_REFERENCE_OPEN_TO_OPEN":
             m["exact"]+=1
-            if reg["side"]:m["costed_active_returns"].append(result["costed_signal_return"])
+            if reg["side"]:
+                m["costed_active_returns"].append(result["costed_signal_return"])
+                # Baseline already includes one round trip. Reuse the cost
+                # frozen with this exact record, never today's config.
+                m["extra_stress_cost_sum"]+=reg["cost_bps"]/10000
         elif result:m["unresolved"]+=1
         else:m["pending"]+=1
     for v in out.values():
         x=v.pop("costed_active_returns")
         v["matched_active_returns"]=len(x)
-        v["mean_costed_active_return"]=sum(x)/len(x) if x else None
+        extra=v.pop("extra_stress_cost_sum")
+        net=sum(x)
+        v["mean_costed_active_return"]=net/len(x) if x else None
+        v["mean_2x_costed_active_return"]=(net-extra)/len(x) if x else None
     catalog=state.get("catalog",{})
     rules=catalog.get("rules",list(RULES))
     coverage={}
@@ -220,4 +227,6 @@ def summary(state, source_scan=None):
         coverage[asset]=item
     return {"schema":SCHEMA,"research_only":True,"paper_approved":False,"live_allowed":False,
             "rules":rules,"planned_asset_rules":catalog.get("planned",len(ASSETS)*len(RULES)),
+            "cost_review":{"unit":"MODELED_ROUND_TRIP_RETURN","registration_policy":"EXACT_SOURCE_BEFORE_OUTCOME_NO_COST_VETO",
+                           "baseline_multiplier":1,"stress_multiplier":2,"actual_execution_cost_verified":False},
             "registrations":len(state.get("records",[])),"results":out,"coverage_by_asset":coverage}

@@ -69,6 +69,9 @@ class ProspectiveICT(unittest.TestCase):
             report=summary(resolved,source_scan={"datasets":{},"proxy_datasets":{"XAU_FUTURES_PROXY":{}},
                                                    "failed_sources":{"XAU/PRIMARY_PROVIDER_ACCESS":"DUKASCOPY_BLOCKED_HTTP_403"}})
             self.assertFalse(report["paper_approved"])
+            for measured in report["results"].values():
+                self.assertAlmostEqual(measured["mean_costed_active_return"],110/105-1-.001)
+                self.assertAlmostEqual(measured["mean_2x_costed_active_return"],110/105-1-.002)
             self.assertEqual(report["coverage_by_asset"]["BTC"]["exact_marked_rule_cells"],2)
             self.assertEqual(report["coverage_by_asset"]["XAU"]["registered_rule_cells"],0)
             self.assertEqual(report["coverage_by_asset"]["XAU"]["unregistered_rule_cells"],2)
@@ -344,3 +347,33 @@ class PublicSpotKlinesTests(unittest.TestCase):
         self.assertTrue(scan["datasets"]["BTC"]["instrument"]=="BTCUSDT")
         self.assertEqual(scan["datasets"]["BTC"]["provider_provenance"][0]["provider"],"BINANCE_SPOT_PUBLIC_KLINES")
         self.assertNotIn("ETH",scan["datasets"])
+
+
+
+class FirstSeenCostReviewTests(unittest.TestCase):
+    def test_stress_is_paired_to_frozen_exact_cost_not_gate_or_fill(self):
+        from ictlab.prospective_rules import summary
+        def row(cost,side,result):
+            return {"registration":{"asset":"BTC","rule":"FVG_RECENT_12H",
+                                    "side":side,"cost_bps":cost},"result":result}
+        def exact(value):
+            return {"status":"EXACT_REFERENCE_OPEN_TO_OPEN","costed_signal_return":value}
+        state={"records":[row(8,1,exact(.0005)),row(20,-1,exact(.0006)),row(10,0,exact(0)),
+                          row(10,1,{"status":"UNRESOLVED_EXACT_WINDOW"}),row(10,1,{})]}
+        before=copy.deepcopy(state)
+        out=summary(state)
+        mark=out["results"]["BTC:FVG_RECENT_12H"]
+        self.assertEqual(mark["matched_active_returns"],2)
+        self.assertAlmostEqual(mark["mean_costed_active_return"],.00055)
+        self.assertAlmostEqual(mark["mean_2x_costed_active_return"],-.00085)
+        self.assertEqual(out["cost_review"]["registration_policy"],"EXACT_SOURCE_BEFORE_OUTCOME_NO_COST_VETO")
+        self.assertFalse(out["paper_approved"]);self.assertFalse(out["live_allowed"])
+        self.assertEqual(state,before)
+
+    def test_no_active_exact_marks_do_not_become_zero(self):
+        from ictlab.prospective_rules import summary
+        out=summary({"records":[{"registration":{"asset":"BTC","rule":"FVG_RECENT_12H",
+                                                 "side":1,"cost_bps":10}}]})
+        mark=out["results"]["BTC:FVG_RECENT_12H"]
+        self.assertIsNone(mark["mean_costed_active_return"])
+        self.assertIsNone(mark["mean_2x_costed_active_return"])
