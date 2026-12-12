@@ -388,9 +388,12 @@ def premium_discount(ctx, trades: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"n": g.size(), "exp": g.mean(), "wr": g.apply(lambda s: (s > 0).mean())})
 
 
-def detail(res: dict, row: pd.Series) -> dict:
-    tr = replay_trades(res["ctx"], res["R"], res["XB"], res["FB"], int(row["mask"]),
-                       int(row["kmask"]), int(row["cfg"]), int(row["e"]))
+def detail(res: dict, row: pd.Series, *, tr=None) -> dict:
+    if tr is None:
+        tr = replay_trades(res["ctx"], res["R"], res["XB"], res["FB"], int(row["mask"]),
+                           int(row["kmask"]), int(row["cfg"]), int(row["e"]))
+    else:
+        tr=tr.copy(deep=True)  # Keep the run-local reusable trade frame immutable.
     eq = tr["R"].cumsum()
     return {
         "trades": tr,

@@ -20,6 +20,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -66,9 +67,20 @@ def describe(row: pd.Series) -> dict:
     }
 
 
-def evaluate_candidate(key, row, prep_full, cut, method, rank):
-    tr = replay_trades(prep_full["ctx"], prep_full["R"], prep_full["XB"], prep_full["FB"],
-                       int(row["mask"]), int(row["kmask"]), int(row["cfg"]), int(row["e"]))
+def replay_key(row):
+    return tuple(int(row[k]) for k in ("mask","kmask","cfg","e"))
+
+def candidate_replays(prep_full):
+    # Bound to one asset and at most five selected strategies. Selection and
+    # ranking occur before touching holdout; no cache spans a dataset or run.
+    @lru_cache(maxsize=5)
+    def get(mask,kmask,cfg,e):
+        return replay_trades(prep_full["ctx"],prep_full["R"],prep_full["XB"],prep_full["FB"],mask,kmask,cfg,e)
+    return get
+
+def evaluate_candidate(key, row, prep_full, cut, method, rank, *, tr=None):
+    if tr is None:
+        tr = replay_trades(prep_full["ctx"], prep_full["R"], prep_full["XB"], prep_full["FB"],*replay_key(row))
     pre, hold = tr[tr.entry_time < cut], tr[tr.entry_time >= cut]
     out = {"asset": key, "method": method, "rank": rank, **describe(row),
            "search_n": int(row["n_all"]), "search_exp": float(row["exp_all"]),
@@ -97,12 +109,13 @@ def run(key: str, p: ResearchParams) -> list[dict]:
     g = res["grid"]
     prep_full = prepare(key, h1, p)
     rows, trades = [], {}
+    replays=candidate_replays(prep_full)
     for method, pick in (("robust", robust_pick(g)), ("best_t", best_t_pick(g))):
         for rank, (_, row) in enumerate(pick.iterrows(), 1):
-            out, tr = evaluate_candidate(key, row, prep_full, cut, method, rank)
+            out, tr = evaluate_candidate(key, row, prep_full, cut, method, rank,tr=replays(*replay_key(row)))
             rows.append(out)
             if rank == 1:
-                d = detail(prep_full, row)
+                d = detail(prep_full, row,tr=tr)
                 trades[method] = {
                     "yearly": d["yearly"].reset_index().to_dict("records"),
                     "session": d["session"].reset_index().to_dict("records"),
