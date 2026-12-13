@@ -1,8 +1,8 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-13T14:28:40.233228+00:00",
+  "observed_at": "2026-12-13T17:57:02.733282+00:00",
   "metrics": {
-    "repository_bytes": 2846720,
+    "repository_bytes": 2897920,
     "cache_bytes": 0,
     "artifact_bytes": 1921904,
     "artifact_count": 123,
@@ -51,6 +51,7 @@
     ".github/workflows/research_coverage_ci.yml": "active",
     ".github/workflows/usd_reference_ci.yml": "active"
   },
+  "release_inventory_status": "MEASURED",
   "archive_restore": {
     "status": "NO_ELIGIBLE",
     "eligible_count": 0
@@ -67,7 +68,7 @@
     "schema": 2,
     "repository": "evsayar33-oss/islem_onerisi_alarmi",
     "entries": {
-      "0aa4409e71ccc6918c4a972b332673c53112bce3": {
+      "715e29d38f43231ffbf412c9df6e89ec81e8de25": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -75,7 +76,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "297e44855468932ed4091148946a8b79c778354d19ed6e261b780b3dcc90e6d0"
+        "sha256": "9ef25c94d1b0c002092a706ed4c99a48b580485b871be8a176bc02b9e1648a33"
       },
       "1b6e8530dfb6e3471863b96612d5ee11e52e7af0": {
         "rows": [],
@@ -106,6 +107,16 @@
           "compressed_bytes": 0
         },
         "sha256": "bfa0047d42f7e56d0c2a3745334d7e3b116658eee6ed86c8227bb57b81c6ffdf"
+      },
+      "c4611916f798b56231b907755ba1ea39b754bfd2": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "881411d7d80cb02ef22b11a9a84d6b7bb58c97b57376a72031a9a31f9fafdcce"
       },
       "b8db962f5e56e25c67cec238ef2993a68c3f8e7b": {
         "rows": [],
@@ -407,7 +418,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "4761bd7dddff6c0f99d4f7df1a0f22be684c5a84": {
+      "5b118795a5490424611270543afc6db325305ce6": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -415,7 +426,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "0e4d4364599d7b8f3476dd05155155df63efe69fe4d4bf41e89d3c3889812641"
+        "sha256": "204118887325c65f1f3c59dc865d9875b1cdb0008821c7e8a2f3b2a6cac9df5d"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -500,10 +511,10 @@
     }
   },
   "branch_tree_scan": {
-    "fetched": 43,
-    "reused": 0,
+    "fetched": 3,
+    "reused": 41,
     "incomplete": 0,
-    "cached_heads": 43
+    "cached_heads": 44
   },
   "recovery_tree_capacity": {
     "status": "MEASURED",
@@ -516,14 +527,14 @@
   "large_files": [],
   "capacity_history": {
     "schema": 1,
+    "release_inventory_version": 1,
     "samples": [
       {
         "observed_at": "2026-12-11T23:53:58.765453+00:00",
         "metrics": {
           "repository_bytes": 2222080,
           "cache_bytes": 0,
-          "artifact_bytes": 1329635,
-          "release_asset_bytes": 0
+          "artifact_bytes": 1329635
         }
       },
       {
@@ -531,14 +542,13 @@
         "metrics": {
           "repository_bytes": 2296832,
           "cache_bytes": 0,
-          "artifact_bytes": 1546521,
-          "release_asset_bytes": 0
+          "artifact_bytes": 1546521
         }
       },
       {
-        "observed_at": "2026-12-13T14:28:40.233228+00:00",
+        "observed_at": "2026-12-13T17:57:02.733282+00:00",
         "metrics": {
-          "repository_bytes": 2846720,
+          "repository_bytes": 2897920,
           "cache_bytes": 0,
           "artifact_bytes": 1921904,
           "release_asset_bytes": 0,
@@ -577,8 +587,8 @@
         "basis": "INSUFFICIENT_HISTORY"
       },
       "release_asset_bytes": {
-        "samples": 3,
-        "intervals": 2,
+        "samples": 1,
+        "intervals": 0,
         "current_bytes": 0,
         "warning_budget_bytes": null,
         "basis": "INSUFFICIENT_HISTORY"
@@ -586,7 +596,7 @@
       "repository_bytes": {
         "samples": 3,
         "intervals": 2,
-        "current_bytes": 2846720,
+        "current_bytes": 2897920,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       }
