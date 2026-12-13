@@ -1,8 +1,8 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-13T20:36:00.575505+00:00",
+  "observed_at": "2026-12-13T22:12:05.295828+00:00",
   "metrics": {
-    "repository_bytes": 3059712,
+    "repository_bytes": 3183616,
     "cache_bytes": 0,
     "artifact_bytes": 1921904,
     "artifact_count": 123,
@@ -11,7 +11,9 @@
     "recovery_store_largest_tree_bytes": 0,
     "recovery_store_max_file_bytes": 0
   },
-  "alerts": [],
+  "alerts": [
+    "Native research receipt: UNVERIFIED"
+  ],
   "errors": [],
   "repaired": [],
   "archives": [],
@@ -168,6 +170,16 @@
           "compressed_bytes": 0
         },
         "sha256": "df0abeddae8856500846583d2f18d715ef2a4239655b765fff40ca0c56360bbd"
+      },
+      "4004eb6e5ccadfd81607cc5156fa074f057898d7": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "e456364fc45ccad00130806838b591507bab950ce6de322f280d064311fab401"
       },
       "52f052bf6db82ce0ef957bd8f652a16163df268f": {
         "rows": [],
@@ -489,7 +501,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "4c1fafc18f43ec7a13265a3de72d55491811a180": {
+      "cc0d6d2cc3f31a725853b28032be7758dd0343a0": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -497,7 +509,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "a56bb7ff14b35e31540a1e2bc185ed38a297ad7e91c1c8413cf533e1c55eb19b"
+        "sha256": "40d153074ce04b8a142e93c2e9c53527a1c120a83805c672f001261b973d6304"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -582,10 +594,10 @@
     }
   },
   "branch_tree_scan": {
-    "fetched": 3,
-    "reused": 48,
+    "fetched": 2,
+    "reused": 50,
     "incomplete": 0,
-    "cached_heads": 51
+    "cached_heads": 52
   },
   "recovery_tree_capacity": {
     "status": "MEASURED",
@@ -600,7 +612,7 @@
     "schema": 1,
     "status": "UNVERIFIED",
     "reason": "ValueError",
-    "unverified_streak": 1,
+    "unverified_streak": 2,
     "last_verified": null,
     "research_effectiveness_verified": false,
     "trade_authorized": false
@@ -626,9 +638,9 @@
         }
       },
       {
-        "observed_at": "2026-12-13T20:36:00.575505+00:00",
+        "observed_at": "2026-12-13T22:12:05.295828+00:00",
         "metrics": {
-          "repository_bytes": 3059712,
+          "repository_bytes": 3183616,
           "cache_bytes": 0,
           "artifact_bytes": 1921904,
           "release_asset_bytes": 0,
@@ -676,7 +688,7 @@
       "repository_bytes": {
         "samples": 3,
         "intervals": 2,
-        "current_bytes": 3059712,
+        "current_bytes": 3183616,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       }
@@ -697,5 +709,5 @@
     "items": {}
   },
   "default_branch_commit_age_days": 0,
-  "status": "ok"
+  "status": "attention"
 }
