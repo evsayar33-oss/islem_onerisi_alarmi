@@ -83,6 +83,7 @@ jobs:
           git -C "$ROOT" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C "$ROOT" add observations/ict/source_status.json
           if test -f "$ROOT/observations/ict/recent_1h.jsonl"; then git -C "$ROOT" add observations/ict/recent_1h.jsonl; fi
+          if test -d "$ROOT/observations/ict/recent_1h.segments"; then git -C "$ROOT" add observations/ict/recent_1h.segments; fi
           if test -f "$ROOT/observations/ict/first_seen_fvg_research.json"; then
             git -C "$ROOT" add observations/ict/first_seen_fvg_research.json
           fi

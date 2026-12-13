@@ -30,6 +30,31 @@ def duka_bytes(minutes=range(60)):
 
 
 class ProspectiveICT(unittest.TestCase):
+    def test_lossless_segments_extend_legacy_chain(self):
+        from ictlab.prospective_collector import segment_dir
+        now=datetime(2026,12,8,7,tzinfo=timezone.utc)
+        def capture(at,n):
+            return {"schema":SCHEMA,"captured_utc":at.isoformat(),
+                    "datasets":{"BTC":{"instrument":"BTCUSDT","latest_complete_bar":at.isoformat(),
+                    "provider_provenance":[{"raw_sha256":sha(n)}],
+                    "bars":[{"open":100,"close":101,"high":102,"low":99,"volume":20} for _ in range(500)]}}}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"ledger.jsonl"
+            append(path,capture(now,1))
+            original=path.read_bytes()
+            r=append(path,capture(now+timedelta(hours=1),2),segmented=True)
+            self.assertEqual(r["records"],2)
+            self.assertEqual(path.read_bytes(),original)
+            records=read(path)
+            self.assertEqual(records[1]["prev_sha256"],records[0]["sha256"])
+            self.assertEqual(records[1]["sha256"],r["sha256"])
+            self.assertIn("IDENTICAL_SOURCE",append(path,capture(now+timedelta(hours=1),2),segmented=True)["status"])
+            f=next(segment_dir(path).iterdir())
+            self.assertEqual(f.suffix,".gz")
+            self.assertLess(f.stat().st_size,len(json.dumps(records[1]).encode())*.75)
+            f.write_bytes(b"corrupt")
+            with self.assertRaises((ValueError,OSError,EOFError)):read(path)
+
     def test_first_seen_rules_register_once_and_use_exact_future_bars(self):
         from ictlab.prospective_rules import advance_research, summary
         now=datetime(2026,11,29,8,tzinfo=timezone.utc)
