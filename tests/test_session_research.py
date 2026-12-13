@@ -59,3 +59,13 @@ class SessionResearch(unittest.TestCase):
                 self.assertGreater(r["result"]["entry_utc"],now.isoformat())
                 self.assertEqual(r["result"]["actual_elapsed_hours"],r["registration"]["observed_hold_bars"])
                 self.assertFalse(r["registration"]["live_allowed"])
+
+    def test_exit_challenger_next_open_and_short(self):
+        from ictlab.session_research import exit_challenger
+        bars=[{"open":100.,"close":102.},{"open":101.,"close":101.},{"open":104.,"close":104.}]
+        a=exit_challenger(bars,0,2,1,.001)
+        self.assertAlmostEqual(a["target_1pct"]["net_return"],.009)
+        self.assertEqual(a["target_1pct"]["hold_observed_bars"],1)
+        b=exit_challenger(bars,0,2,-1,.001)
+        self.assertAlmostEqual(b["stop_1pct"]["net_return"],-.011)
+        self.assertEqual(exit_challenger(bars,0,2,0,.001),{})

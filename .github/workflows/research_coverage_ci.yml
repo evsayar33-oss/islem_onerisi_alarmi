@@ -9,6 +9,8 @@ on:
       - 'tests/test_core.py'
       - 'ictlab/prospective_collector.py'
       - 'ictlab/research.py'
+      - 'ictlab/session_research.py'
+      - 'tests/test_session_research.py'
       - 'scripts/forward_test.py'
       - 'scripts/rule_search.py'
       - 'tests/test_rule_search_reuse.py'
@@ -33,3 +35,4 @@ jobs:
       - run: python -m unittest discover -s tests -p test_prospective_collector.py -v
       - run: python -m pytest -q tests/test_core.py::test_drawdown_includes_the_starting_equity
       - run: python -m pytest -q tests/test_rule_search_reuse.py
+      - run: python -m unittest discover -s tests -p test_session_research.py -v
