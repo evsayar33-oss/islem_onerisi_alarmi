@@ -13,6 +13,9 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import gzip
+import tempfile
+import re
 import io
 import json
 import lzma
@@ -372,11 +375,35 @@ def collect(now=None,get=fetch_public):
             "research_only":True,"paper_approved":False,"live_allowed":False}
 
 
+def segment_dir(path):
+    return Path(path).with_suffix(".segments")
+
+
+def ledger_texts(path):
+    # Old JSONL bytes remain immutable; segments extend the same SHA chain.
+    if path.exists():
+        with path.open(encoding="utf-8") as fh:
+            yield from fh
+    folder=segment_dir(path)
+    if folder.exists():
+        for item in sorted(folder.iterdir()):
+            if not re.fullmatch(r"[0-9]{12}-[0-9a-f]{64}\.json(?:\.gz)?",item.name):
+                raise ValueError("ICT_UNKNOWN_SEGMENT")
+            opener=gzip.open if item.suffix==".gz" else open
+            with opener(item,"rb") as fh:
+                raw=fh.read(MAX_RAW_BYTES+1)
+            if len(raw)>MAX_RAW_BYTES:
+                raise ValueError("ICT_SEGMENT_TOO_LARGE")
+            record=json.loads(raw)
+            if record["sha256"]!=item.name.split("-",1)[1].split(".")[0]:
+                raise ValueError("ICT_SEGMENT_IDENTITY_INVALID")
+            yield raw.decode("utf-8")
+
+
 def read(path):
     path=Path(path)
-    if not path.exists():return []
     prev="GENESIS";last=None;out=[]
-    for text in path.read_text(encoding="utf-8").splitlines():
+    for text in ledger_texts(path):
         rec=json.loads(text)
         signed={k:v for k,v in rec.items() if k!="sha256"}
         if rec.get("prev_sha256")!=prev or rec.get("sha256")!=sha(signed):
@@ -388,7 +415,7 @@ def read(path):
     return out
 
 
-def append(path,scan):
+def append(path,scan,*,segmented=False):
     old=read(path)
     if scan.get("schema")!=SCHEMA or (not scan["datasets"] and not scan.get("proxy_datasets")):
         return {"status":"NO_REAL_COMPLETE_BARS_NO_APPEND","records":len(old)}
@@ -413,8 +440,27 @@ def append(path,scan):
     row["sha256"]=sha({k:v for k,v in row.items() if k!="sha256"})
     path=Path(path)
     path.parent.mkdir(parents=True,exist_ok=True)
-    with path.open("a",encoding="utf-8") as fh:
-        fh.write(canonical(row)+"\n")
+    if old and datetime.fromisoformat(row["captured_utc"])<=datetime.fromisoformat(old[-1]["captured_utc"]):
+        raise ValueError("ICT_EVIDENCE_CLOCK_REWIND")
+    folder=segment_dir(path)
+    if segmented or folder.exists():
+        raw=(canonical(row)+"\n").encode("utf-8")
+        if len(raw)>MAX_RAW_BYTES:raise ValueError("ICT_SEGMENT_TOO_LARGE")
+        packed=gzip.compress(raw,compresslevel=9,mtime=0)
+        use_gzip=len(packed)<len(raw)*.75
+        payload=packed if use_gzip else raw
+        if use_gzip and gzip.decompress(payload)!=raw:
+            raise ValueError("ICT_SEGMENT_ROUNDTRIP")
+        folder.mkdir(parents=True,exist_ok=True)
+        target=folder/(f"{len(old)+1:012d}-{row['sha256']}.json"+(".gz" if use_gzip else ""))
+        with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+            candidate=Path(tmp)/"segment"
+            candidate.write_bytes(payload)
+            target.hardlink_to(candidate)
+        print("ICT_SEGMENT_STORAGE",len(raw),len(payload),row["sha256"])
+    else:
+        with path.open("a",encoding="utf-8") as fh:
+            fh.write(canonical(row)+"\n")
     return {"status":"APPENDED_REAL_DATA_NOT_A_STRATEGY_SIGNAL",
             "records":len(old)+1,"sha256":row["sha256"]}
 
@@ -450,7 +496,7 @@ def main():
     p.add_argument("--out",default="out/ict_real_data")
     args=p.parse_args()
     result=collect()
-    report=append(args.ledger,result)
+    report=append(args.ledger,result,segmented=True)
     publish_source_status(args.ledger,result)
     # Separate prospective contract; old raw captures stay unchanged.
     from ictlab.prospective_rules import advance_research, summary
