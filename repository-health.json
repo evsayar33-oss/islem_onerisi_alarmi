@@ -1,6 +1,6 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-13T20:20:22.445886+00:00",
+  "observed_at": "2026-12-13T20:36:00.575505+00:00",
   "metrics": {
     "repository_bytes": 3059712,
     "cache_bytes": 0,
@@ -69,7 +69,7 @@
     "schema": 2,
     "repository": "evsayar33-oss/islem_onerisi_alarmi",
     "entries": {
-      "e8ebcbdf00a13e8a3a49b429dd03b7a0d6024438": {
+      "08b907e3ef84c716f57663d33a4b7f2db45f71e9": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -77,7 +77,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "2ef0b07bb191a7970ae48f4fcd2e6a7984aceb86c19322b2ee3afc78b0b00d58"
+        "sha256": "3b3b10b34ab6694a8881903f27453627d1c782bb996edea41bf67bed5e2cb6b2"
       },
       "1b6e8530dfb6e3471863b96612d5ee11e52e7af0": {
         "rows": [],
@@ -158,6 +158,16 @@
           "compressed_bytes": 0
         },
         "sha256": "f267e62a88576ea593f047a25153c3001d93eb15c466a4b1c0f39a07905d029a"
+      },
+      "92a189515ea61d34bf716f5d4c16b8c3d5d1c361": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "df0abeddae8856500846583d2f18d715ef2a4239655b765fff40ca0c56360bbd"
       },
       "52f052bf6db82ce0ef957bd8f652a16163df268f": {
         "rows": [],
@@ -479,7 +489,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "bae86fec1d7ddba883a7016d8869e3a4eb225cce": {
+      "4c1fafc18f43ec7a13265a3de72d55491811a180": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -487,7 +497,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "bd5bd4f20fbad464f88f675b7cc7321bcea173c6f22cc8ef81014f569b82e9fc"
+        "sha256": "a56bb7ff14b35e31540a1e2bc185ed38a297ad7e91c1c8413cf533e1c55eb19b"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -573,9 +583,9 @@
   },
   "branch_tree_scan": {
     "fetched": 3,
-    "reused": 47,
+    "reused": 48,
     "incomplete": 0,
-    "cached_heads": 50
+    "cached_heads": 51
   },
   "recovery_tree_capacity": {
     "status": "MEASURED",
@@ -586,6 +596,15 @@
     "basis": "largest current branch tree, not sum of copies or Git history"
   },
   "large_files": [],
+  "native_evidence_health": {
+    "schema": 1,
+    "status": "UNVERIFIED",
+    "reason": "ValueError",
+    "unverified_streak": 1,
+    "last_verified": null,
+    "research_effectiveness_verified": false,
+    "trade_authorized": false
+  },
   "capacity_history": {
     "schema": 1,
     "release_inventory_version": 1,
@@ -607,7 +626,7 @@
         }
       },
       {
-        "observed_at": "2026-12-13T20:20:22.445886+00:00",
+        "observed_at": "2026-12-13T20:36:00.575505+00:00",
         "metrics": {
           "repository_bytes": 3059712,
           "cache_bytes": 0,
@@ -662,6 +681,20 @@
         "basis": "INSUFFICIENT_HISTORY"
       }
     }
+  },
+  "preventive_capacity": {
+    "schema": 1,
+    "scenario_only": true,
+    "forecast_horizons_days": [
+      7,
+      30,
+      90,
+      365,
+      1095,
+      1825
+    ],
+    "account_quota_verified": false,
+    "items": {}
   },
   "default_branch_commit_age_days": 0,
   "status": "ok"
