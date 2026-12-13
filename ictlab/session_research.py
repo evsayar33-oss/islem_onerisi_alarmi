@@ -68,6 +68,26 @@ def rule(bars, times, i):
     return 0
 
 
+def exit_challenger(bars, entry, terminal, side, cost):
+    """Frozen exploratory close-trigger policies, executed at the next observed open."""
+    if not side:
+        return {}
+    start=bars[entry]["open"]
+    result={}
+    for name in ("no_progress_3","target_1pct","stop_1pct","target_or_stop_1pct"):
+        stop=terminal
+        for j in range(entry,terminal):
+            signed=side*(bars[j]["close"]/start-1)
+            if ((name=="no_progress_3" and j-entry==2 and signed<=0)
+                or (name in ("target_1pct","target_or_stop_1pct") and signed>=.01)
+                or (name in ("stop_1pct","target_or_stop_1pct") and signed<=-.01)):
+                stop=j+1
+                break
+        result[name]={"net_return":side*(bars[stop]["open"]/start-1)-cost,
+                      "hold_observed_bars":stop-entry}
+    return result
+
+
 def evaluate(book, horizon, cost_bps):
     times = sorted(book)
     bars = [book[t][0] for t in times]
@@ -102,13 +122,21 @@ def evaluate(book, horizon, cost_bps):
                "feature_capture_sha256":book[times[i]][1],
                "entry_capture_sha256":book[times[entry]][1],
                "exit_capture_sha256":book[times[exit_]][1]}
+        row["exit_challenger"]=exit_challenger(bars,entry,exit_,side,cost)
         windows.append(row)
         if side:
             active.append(row)
         i = exit_
     def avg(rows, field):
         return mean(x[field] for x in rows) if rows else None
-    return {"eligible_nonoverlap_candidates":eligible, "gap_rejections":dropped,
+    policies={}
+    for name in ("no_progress_3","target_1pct","stop_1pct","target_or_stop_1pct"):
+        marks=[x for x in active if name in x["exit_challenger"]]
+        policies[name]={"n":len(marks),
+                        "mean_net":mean(x["exit_challenger"][name]["net_return"] for x in marks) if marks else None,
+                        "mean_delta_vs_fixed":mean(x["exit_challenger"][name]["net_return"]-x["net_return"] for x in marks) if marks else None,
+                        "mean_hold_bars":mean(x["exit_challenger"][name]["hold_observed_bars"] for x in marks) if marks else None}
+    return {"exit_challenger_replay_only":policies,"eligible_nonoverlap_candidates":eligible, "gap_rejections":dropped,
             "marked_windows":len(windows), "active_windows":len(active),
             "mean_active_net":avg(active,"net_return"), "mean_active_net_2x_cost":avg(active,"net_2x_cost"),
             "mean_matched_long_control":avg(active,"long_control_net"),
