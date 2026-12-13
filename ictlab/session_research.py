@@ -5,6 +5,7 @@ range threshold. Hold 12/24 *observed* hours, not wall-clock hours. Any
 gap is explicit. No candidate ranking, no synthetic prices.
 """
 from collections import defaultdict
+from exit_policy_research import compare as compare_exits, add as add_exits, report as exit_report
 from datetime import timedelta
 from statistics import median, mean
 from pathlib import Path
@@ -92,6 +93,7 @@ def evaluate(book, horizon, cost_bps):
     times = sorted(book)
     bars = [book[t][0] for t in times]
     windows, active = [], []
+    exit_book={}
     eligible = dropped = 0
     i = 14
     # Frozen schedule: nonoverlapping candidate windows even when flat.
@@ -126,6 +128,10 @@ def evaluate(book, horizon, cost_bps):
         windows.append(row)
         if side:
             active.append(row)
+            start=bars[entry]["open"]
+            add_exits(exit_book,"LONG" if side==1 else "SHORT",compare_exits(
+                [side*(bars[j]["close"]/start-1) for j in range(entry,exit_)],
+                [side*(bars[j]["open"]/start-1) for j in range(entry,exit_+1)],cost))
         i = exit_
     def avg(rows, field):
         return mean(x[field] for x in rows) if rows else None
@@ -136,7 +142,7 @@ def evaluate(book, horizon, cost_bps):
                         "mean_net":mean(x["exit_challenger"][name]["net_return"] for x in marks) if marks else None,
                         "mean_delta_vs_fixed":mean(x["exit_challenger"][name]["net_return"]-x["net_return"] for x in marks) if marks else None,
                         "mean_hold_bars":mean(x["exit_challenger"][name]["hold_observed_bars"] for x in marks) if marks else None}
-    return {"exit_challenger_replay_only":policies,"eligible_nonoverlap_candidates":eligible, "gap_rejections":dropped,
+    return {"expanded_exit_policy_replay_only":exit_report(exit_book),"exit_challenger_replay_only":policies,"eligible_nonoverlap_candidates":eligible, "gap_rejections":dropped,
             "marked_windows":len(windows), "active_windows":len(active),
             "mean_active_net":avg(active,"net_return"), "mean_active_net_2x_cost":avg(active,"net_2x_cost"),
             "mean_matched_long_control":avg(active,"long_control_net"),
