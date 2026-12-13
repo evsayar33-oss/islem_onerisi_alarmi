@@ -182,6 +182,28 @@ def publish(ledger, output):
 
 FORWARD_SCHEMA = "ICT.session_observed_fvg_forward.v1"
 
+def recovery_receipt(row,books):
+    reg=row["registration"];old=row.get("result")
+    if not old or old.get("status")!="OBSERVED_BAR_REFERENCE_MARK" or not reg["side"]:return None
+    h=reg["observed_hold_bars"];side=reg["side"];cost=reg["cost_bps"]/10000
+    book=books.get((reg["asset"],"EXACT",reg["instrument"]),{})
+    entry,exit_=stamp(old["entry_utc"]),stamp(old["exit_utc"])
+    seq=sorted(t for t in book if entry<=t<=exit_)
+    if len(seq)!=h+1 or seq[0]!=entry or seq[-1]!=exit_:return None
+    if book[entry][1]!=old["entry_capture_sha256"] or book[exit_][1]!=old["exit_capture_sha256"]:return None
+    if any(not HOUR<=b-a<=MAX_GAP for a,b in zip(seq,seq[1:])):return None
+    marks=[book[t][0] for t in seq];start=marks[0]["open"]
+    raw=marks[-1]["open"]/start-1
+    if abs(raw-old["reference_return"])>1e-10:return None
+    policies=compare_exits([side*(m["close"]/start-1) for m in marks[:-1]],
+                           [side*(m["open"]/start-1) for m in marks],cost)
+    if not policies:return None
+    return {"schema":"ICT_RECOVERY_V1","original_result_sha256":row["result_sha256"],
+            "original_net":old["net_return"],"original_nonpositive":old["net_return"]<=0,
+            "source_path_sha256":sha([(t.isoformat(),book[t][1],book[t][0]) for t in seq]),
+            "policies":policies,"research_only":True,"untouched_oos":False,"not_executable_fills":True}
+
+
 def advance(ledger, state_path, now=None):
     """New independent first-seen lane; old exact wall-clock records unchanged."""
     from datetime import datetime, timezone
@@ -254,6 +276,12 @@ def advance(ledger, state_path, now=None):
                  "feature_capture_sha256":book[feature][1],"source_chain_head":captures[-1]["sha256"],
                  "cost_bps":spec.cost_bps,"research_only":True,"paper_approved":False,"live_allowed":False}
             state["records"].append({"id":sha(reg),"registration":reg})
+    recovery=state.setdefault("strategy_recovery",{})
+    # Separate evidence, never rewrite the result or its digest.
+    candidates=[r for r in state["records"] if r.get("result") and r["registration"]["side"] and r["id"] not in recovery]
+    for r in candidates[:64]:
+        receipt=recovery_receipt(r,books)
+        if receipt is not None:recovery[r["id"]]=receipt
     state.update(research_only=True,paper_approved=False,live_allowed=False)
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".tmp");tmp.write_text(canonical(state)+"\n");tmp.replace(path)
