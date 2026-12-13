@@ -48,6 +48,30 @@ def best_t_pick(g: pd.DataFrame, k: int = 5) -> pd.DataFrame:
     return c.sort_values("t_all", ascending=False).drop_duplicates("combo_id").head(k)
 
 
+def positive_neighbor_pick(g: pd.DataFrame, k: int = 5) -> pd.DataFrame:
+    """Select existing grid variants around positive training-only parents.
+    The input is the pre-holdout grid. No holdout result is read.
+    Keep the original robust/best_t selections unchanged.
+    """
+    parents=robust_pick(g,k)
+    chosen=[];seen={replay_key(r) for _,r in parents.iterrows()}
+    for _,parent in parents.iterrows():
+        same=g[(g["mask"]==parent["mask"]) & (g["kmask"]==parent["kmask"]) &
+               (g["e"]==parent["e"]) & (g["exp_is"]>0) &
+               (g["exp_oos"]>0) & (g["n_oos"]>=30) & (g["n_is"]>=60)].copy()
+        same["distance"]=(same["rr"]-parent["rr"]).abs()
+        same["weak_edge"]=np.minimum(same["exp_is"],same["exp_oos"])
+        same=same.sort_values(["distance","weak_edge","cfg"],ascending=[True,False,True])
+        for _,child in same.iterrows():
+            key=replay_key(child)
+            if key in seen:continue
+            seen.add(key);child=child.copy()
+            child["evolution_parent"]=list(replay_key(parent))
+            chosen.append(child)
+            break
+    return pd.DataFrame(chosen)
+
+
 def growth(r: np.ndarray, risk: float) -> tuple[float, float]:
     if r.size == 0:
         return 1.0, 0.0
@@ -110,9 +134,11 @@ def run(key: str, p: ResearchParams) -> list[dict]:
     prep_full = prepare(key, h1, p)
     rows, trades = [], {}
     replays=candidate_replays(prep_full)
-    for method, pick in (("robust", robust_pick(g)), ("best_t", best_t_pick(g))):
+    for method, pick in (("robust", robust_pick(g)), ("best_t", best_t_pick(g)), ("positive_neighbor", positive_neighbor_pick(g))):
         for rank, (_, row) in enumerate(pick.iterrows(), 1):
             out, tr = evaluate_candidate(key, row, prep_full, cut, method, rank,tr=replays(*replay_key(row)))
+            if method=="positive_neighbor":
+                out["research_lineage"]={"parent_replay_key":row["evolution_parent"],"child_replay_key":list(replay_key(row)),"selection":"pre_holdout_positive_neighbor","research_only":True}
             rows.append(out)
             if rank == 1:
                 d = detail(prep_full, row,tr=tr)
