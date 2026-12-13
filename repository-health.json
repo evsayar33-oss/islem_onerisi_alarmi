@@ -1,6 +1,6 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-13T17:57:02.733282+00:00",
+  "observed_at": "2026-12-13T18:20:17.801582+00:00",
   "metrics": {
     "repository_bytes": 2897920,
     "cache_bytes": 0,
@@ -68,7 +68,7 @@
     "schema": 2,
     "repository": "evsayar33-oss/islem_onerisi_alarmi",
     "entries": {
-      "715e29d38f43231ffbf412c9df6e89ec81e8de25": {
+      "d199a101c8bbf3458234fb902a0695fe27e5a491": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -76,7 +76,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "9ef25c94d1b0c002092a706ed4c99a48b580485b871be8a176bc02b9e1648a33"
+        "sha256": "3aaf4f5092e1a9cc4ca5bef83a03a143661dc8446725864973703b5c392361ff"
       },
       "1b6e8530dfb6e3471863b96612d5ee11e52e7af0": {
         "rows": [],
@@ -177,6 +177,16 @@
           "compressed_bytes": 0
         },
         "sha256": "1490f94c7f2950a6ca3e0785e0b5e95a561912dd181d03ad1927b73a4ac2c93d"
+      },
+      "1fde477611908cf2034b09293f88b64a5f7838b3": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "51c6c32c43bd64e7c66abea66d737bb1aee722b11e1136fafeabd03b0073aa4b"
       },
       "4629c5409015f2cc017fbd459ff7a7de0b4b4ba9": {
         "rows": [],
@@ -418,7 +428,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "5b118795a5490424611270543afc6db325305ce6": {
+      "5ec79217eceea1bf6114c3c58d72ddff42367d9c": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -426,7 +436,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "204118887325c65f1f3c59dc865d9875b1cdb0008821c7e8a2f3b2a6cac9df5d"
+        "sha256": "b77cd0393854d05d84405baa583d1a6bf721699309f0dda066e6b5e789f02082"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -512,9 +522,9 @@
   },
   "branch_tree_scan": {
     "fetched": 3,
-    "reused": 41,
+    "reused": 42,
     "incomplete": 0,
-    "cached_heads": 44
+    "cached_heads": 45
   },
   "recovery_tree_capacity": {
     "status": "MEASURED",
@@ -546,7 +556,7 @@
         }
       },
       {
-        "observed_at": "2026-12-13T17:57:02.733282+00:00",
+        "observed_at": "2026-12-13T18:20:17.801582+00:00",
         "metrics": {
           "repository_bytes": 2897920,
           "cache_bytes": 0,
