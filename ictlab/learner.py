@@ -57,21 +57,50 @@ class KnowledgeBase:
             return 0
         h1 = prep["ctx"].h1
         data_end = h1.index[-1]
-        cu = pd.to_datetime(self.recs["counted_until"], utc=True)
-        mine = self.recs[(self.recs["asset"] == asset) & (cu < data_end)]
+        max_hold = prep["p"].max_hold_bars
+        if type(max_hold) is not int or max_hold < 1:
+            raise ValueError("invalid maximum holding window")
+        if len(h1) <= max_hold:
+            return 0
+        # The simulator can close an unfinished trade at the current last
+        # bar. Wait for the full maximum holding window before counting it.
+        matured = h1.index[-1-max_hold]
+        if "matured_entry_until" not in self.recs:
+            self.recs["matured_entry_until"] = None
+        if "learning_schema" not in self.recs:
+            self.recs["learning_schema"] = None
+        mine = self.recs[self.recs["asset"] == asset]
         added = 0
-        # One forward stream per strategy key, however often it was recommended:
-        # count from the earliest pending point, attribute to the latest prediction.
         for _, grp in mine.groupby(KEY, sort=False):
-            since = pd.to_datetime(grp["counted_until"], utc=True).min()
-            rec = grp.iloc[-1]
-            tr = replay_trades(prep["ctx"], prep["R"], prep["XB"], prep["FB"], int(rec["mask"]),
-                               int(rec["kmask"]), int(rec["cfg"]), int(rec["e"]))
-            new = tr[tr["entry_time"] > since]
-            if len(new):
-                self._add_forward(rec, new["R"].to_numpy(), data_end)
-                added += len(new)
-            self.recs.loc[grp.index, "counted_until"] = str(data_end)
+            stamps = pd.to_datetime(grp["as_of"], utc=True)
+            processed = pd.to_datetime(grp["matured_entry_until"], utc=True).dropna()
+            # Old cursors may already include truncated trades. Do not
+            # re-count those historical entries on migration.
+            legacy = pd.to_datetime(grp.loc[grp["learning_schema"] != "MATURE_ENTRY_V2",
+                                             "counted_until"], utc=True).dropna()
+            bounds = [stamps.min(), *processed.tolist(), *legacy.tolist()]
+            since = max(bounds)
+            if matured > since:
+                rec = grp.iloc[-1]
+                tr = replay_trades(prep["ctx"], prep["R"], prep["XB"], prep["FB"],
+                                   int(rec["mask"]), int(rec["kmask"]), int(rec["cfg"]), int(rec["e"]))
+                for trade in tr.itertuples(index=False):
+                    if not since < trade.entry_time <= matured:
+                        continue
+                    trigger = h1.index[int(prep["ctx"].trig.t[int(trade.trig)])]
+                    eligible = grp.loc[stamps < trigger]
+                    if eligible.empty or not np.isfinite(trade.R):
+                        continue
+                    prediction = eligible.loc[stamps.loc[eligible.index].idxmax()]
+                    self._add_forward(prediction, np.array([trade.R], dtype=float), data_end)
+                    added += 1
+                self.recs.loc[grp.index, "matured_entry_until"] = str(matured)
+            self.recs.loc[grp.index, "learning_schema"] = "MATURE_ENTRY_V2"
+            # Retain the old diagnostic clock, but don't use it as an entry
+            # cursor after migration. Preserve a future legacy boundary.
+            if matured <= since:
+                self.recs.loc[grp.index, "matured_entry_until"] = str(since)
+            self.recs.loc[grp.index, "counted_until"] = str(max(data_end, since))
         return added
 
     def _add_forward(self, rec: pd.Series, r: np.ndarray, now: pd.Timestamp) -> None:
@@ -150,5 +179,6 @@ class KnowledgeBase:
         rec = top[KEY + ["e", "combo", "entry", "stop", "rr", "mgmt", "final_mean",
                          "final_sd", "final_score"]].rename(
             columns={"final_mean": "pred_exp", "final_sd": "pred_sd", "final_score": "pred_score"})
-        rec = rec.assign(run_id=run_id, as_of=str(as_of), counted_until=str(as_of))
+        rec = rec.assign(run_id=run_id, as_of=str(as_of), counted_until=str(as_of),
+                         learning_schema="MATURE_ENTRY_V2", matured_entry_until=None)
         self.recs = pd.concat([self.recs, rec], ignore_index=True)
