@@ -245,3 +245,29 @@ def test_drawdown_includes_the_starting_equity(monkeypatch):
     state = {"ctx": None, "R": None, "XB": None, "FB": None}
     selection = pd.Series({"mask": 0, "kmask": 0, "cfg": 0, "e": 0})
     assert research.detail(state, selection)["max_dd"] == pytest.approx(2.0)
+
+
+def test_knowledge_base_maturity_and_prediction_clock(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from ictlab import learner
+    kb=learner.KnowledgeBase(tmp_path)
+    idx=pd.date_range("2026-01-01",periods=12,freq="h",tz="UTC")
+    key={"asset":"RW","mask":1,"kmask":1,"cfg":0,"e":0}
+    kb.recs=pd.DataFrame([{**key,"as_of":str(idx[0]),"counted_until":str(idx[0]),
+                          "pred_exp":.1,"learning_schema":"MATURE_ENTRY_V2","matured_entry_until":None},
+                         {**key,"as_of":str(idx[5]),"counted_until":str(idx[5]),
+                          "pred_exp":.9,"learning_schema":"MATURE_ENTRY_V2","matured_entry_until":None}])
+    trades=pd.DataFrame({"entry_time":[idx[2],idx[6],idx[9]],"exit_time":[idx[4],idx[7],idx[10]],
+                         "trig":[0,1,2],"R":[1.,2.,3.]})
+    monkeypatch.setattr(learner,"replay_trades",lambda *a:trades)
+    prep={"key":"RW","ctx":SimpleNamespace(h1=pd.DataFrame(index=idx[:10]),trig=SimpleNamespace(t=[1,4,8])),
+          "p":SimpleNamespace(max_hold_bars=3),"R":None,"XB":None,"FB":None}
+    assert kb.ingest(prep)==2
+    assert float(kb.fwd.iloc[0]["pred_sum"])==pytest.approx(.2)
+    assert kb.ingest(prep)==0
+    prep["ctx"].h1=pd.DataFrame(index=idx)
+    assert kb.ingest(prep)==0
+    prep["ctx"].h1=pd.DataFrame(index=pd.date_range(idx[0],periods=13,freq="h"))
+    assert kb.ingest(prep)==1
+    assert float(kb.fwd.iloc[0]["pred_sum"])==pytest.approx(1.1)
+    assert kb.ingest(prep)==0
