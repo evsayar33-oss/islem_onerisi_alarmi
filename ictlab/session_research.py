@@ -5,7 +5,7 @@ range threshold. Hold 12/24 *observed* hours, not wall-clock hours. Any
 gap is explicit. No candidate ranking, no synthetic prices.
 """
 from collections import defaultdict
-from exit_policy_research import compare as compare_exits, add as add_exits, report as exit_report
+from exit_policy_research import compare as compare_exits, compare_peer, add as add_exits, report as exit_report
 from datetime import timedelta
 from statistics import median, mean
 from pathlib import Path
@@ -129,7 +129,7 @@ def evaluate(book, horizon, cost_bps):
         if side:
             active.append(row)
             start=bars[entry]["open"]
-            add_exits(exit_book,"LONG" if side==1 else "SHORT",compare_exits(
+            add_exits(exit_book,"LONG" if side==1 else "SHORT",compare_peer(
                 [side*(bars[j]["close"]/start-1) for j in range(entry,exit_)],
                 [side*(bars[j]["open"]/start-1) for j in range(entry,exit_+1)],cost))
         i = exit_

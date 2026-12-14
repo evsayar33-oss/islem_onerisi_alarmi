@@ -68,7 +68,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m ictlab.prospective_collector \
+          PEER_EXIT_LEARNING=1 python -m ictlab.prospective_collector \
             --ledger "$ICT_RESEARCH_STATE/observations/ict/recent_1h.jsonl" \
             --out out/ict_real_data
           cat out/ict_real_data/report.md >> "$GITHUB_STEP_SUMMARY"
