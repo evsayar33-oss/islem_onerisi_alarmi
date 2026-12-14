@@ -1,19 +1,17 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-13T22:12:05.295828+00:00",
+  "observed_at": "2026-12-14T09:09:11.603176+00:00",
   "metrics": {
-    "repository_bytes": 3183616,
+    "repository_bytes": 3081216,
     "cache_bytes": 0,
-    "artifact_bytes": 1921904,
-    "artifact_count": 123,
+    "artifact_bytes": 2260541,
+    "artifact_count": 132,
     "release_count": 0,
     "release_asset_bytes": 0,
     "recovery_store_largest_tree_bytes": 0,
     "recovery_store_max_file_bytes": 0
   },
-  "alerts": [
-    "Native research receipt: UNVERIFIED"
-  ],
+  "alerts": [],
   "errors": [],
   "repaired": [],
   "archives": [],
@@ -71,7 +69,7 @@
     "schema": 2,
     "repository": "evsayar33-oss/islem_onerisi_alarmi",
     "entries": {
-      "08b907e3ef84c716f57663d33a4b7f2db45f71e9": {
+      "2576241dbb04e5b9ffcd71a329bd257a9a1da312": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -79,7 +77,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "3b3b10b34ab6694a8881903f27453627d1c782bb996edea41bf67bed5e2cb6b2"
+        "sha256": "9760988b241951d0afdd676423f420bb2fb8d4fceb54423b49ed531e9c2988ff"
       },
       "1b6e8530dfb6e3471863b96612d5ee11e52e7af0": {
         "rows": [],
@@ -180,6 +178,16 @@
           "compressed_bytes": 0
         },
         "sha256": "e456364fc45ccad00130806838b591507bab950ce6de322f280d064311fab401"
+      },
+      "9c259a053c2fe7267473b06a4c56780218f672f2": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "f407828afb3ebf423dca85a339aaba1183ffc9febe4d74ed92b774d051f0cbcb"
       },
       "52f052bf6db82ce0ef957bd8f652a16163df268f": {
         "rows": [],
@@ -320,6 +328,16 @@
           "compressed_bytes": 0
         },
         "sha256": "55ad210b7a130061274e0bb588cc650d40e88b4236a743065281fba588291474"
+      },
+      "2de6dea18c1074b9ba2f7db0dd910ae4ce43796b": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "dd7e09b5fa3a5328faec8786d191e0ab396cd8fec267efbc8dd3f82561a196ac"
       },
       "8526dc1d51448be0f5ef3df70ee9fd5ce8c179a9": {
         "rows": [],
@@ -501,7 +519,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "cc0d6d2cc3f31a725853b28032be7758dd0343a0": {
+      "0de50ff9440b65d8900602fc7908b45a68c5427b": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -509,7 +527,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "40d153074ce04b8a142e93c2e9c53527a1c120a83805c672f001261b973d6304"
+        "sha256": "bf785e0d67b9521c8fe4f2c0a5467b4442b4a49b3aaf1da5d2c0cca8ce663ef4"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -521,7 +539,7 @@
         },
         "sha256": "8c9806155c97953c11068471bae469cdf768b6fe81399b20c3a329ff0c371e9f"
       },
-      "d5a36b481d9ef93545dc0cdafaa1271b80f57ee2": {
+      "547beed25bf9ccbfa288b42e91266357400c051e": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -529,7 +547,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "aee140d2d8de5c7c6b3231ba6aad77100a8d1a7ff5188e9a509374fa4d880fb7"
+        "sha256": "30c8209474b6253ffe6cef27e13e460570fe0212fa1af2ed07dc8e5fddf6a560"
       },
       "2bca91f980e2ecc327ac71a78c6dfeeefce9ab3a": {
         "rows": [],
@@ -571,7 +589,7 @@
         },
         "sha256": "348a164cea3eb32af9079964f62ac0f67dd4925a02c017be6193cc9543d150a7"
       },
-      "23cb47a6daaaea8f9451e67ef32c5dfb2f2dad8d": {
+      "d03136e971c6c273ab86901d5c71171e111245f2": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -579,7 +597,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "62e1eb093be1cb500a9c32b9eb0ec3e55ddf236ef45d6d69a1bbc5062bf3318d"
+        "sha256": "96737d9246a185cdeb2775ff2134cebddacecdd62e5d560ac22fd4b07f21e99b"
       },
       "308600d08c2060e4d0b553925b3ed2570bf89397": {
         "rows": [],
@@ -594,10 +612,10 @@
     }
   },
   "branch_tree_scan": {
-    "fetched": 2,
-    "reused": 50,
+    "fetched": 6,
+    "reused": 48,
     "incomplete": 0,
-    "cached_heads": 52
+    "cached_heads": 54
   },
   "recovery_tree_capacity": {
     "status": "MEASURED",
@@ -610,12 +628,33 @@
   "large_files": [],
   "native_evidence_health": {
     "schema": 1,
-    "status": "UNVERIFIED",
-    "reason": "ValueError",
-    "unverified_streak": 2,
-    "last_verified": null,
+    "status": "FRESH_RECEIPT",
+    "source_ref": "research/ict-firstseen-ohlcv",
+    "source_path": "observations/ict/source_status.json",
+    "receipt_pin": "4a9addb08811ba62fca70d37386a4820627f3d80",
+    "observed_at": "2026-12-14T08:18:58.197965+00:00",
+    "age_hours": 0.84,
+    "freshness_budget_hours": 36,
+    "source_counts": {
+      "record_count": 57,
+      "failed_source_count": 9
+    },
+    "source_labels": {},
+    "source_failure": false,
     "research_effectiveness_verified": false,
-    "trade_authorized": false
+    "trade_authorized": false,
+    "publication_progress": "FIRST_VERIFIED_RECEIPT",
+    "counter_deltas": {},
+    "unverified_streak": 0,
+    "last_verified": {
+      "receipt_pin": "4a9addb08811ba62fca70d37386a4820627f3d80",
+      "observed_at": "2026-12-14T08:18:58.197965+00:00",
+      "status": "FRESH_RECEIPT",
+      "source_counts": {
+        "record_count": 57,
+        "failed_source_count": 9
+      }
+    }
   },
   "capacity_history": {
     "schema": 1,
@@ -647,48 +686,59 @@
           "recovery_store_largest_tree_bytes": 0,
           "recovery_store_max_file_bytes": 0
         }
+      },
+      {
+        "observed_at": "2026-12-14T09:09:11.603176+00:00",
+        "metrics": {
+          "repository_bytes": 3081216,
+          "cache_bytes": 0,
+          "artifact_bytes": 2260541,
+          "release_asset_bytes": 0,
+          "recovery_store_largest_tree_bytes": 0,
+          "recovery_store_max_file_bytes": 0
+        }
       }
     ],
     "forecasts": {
       "artifact_bytes": {
-        "samples": 3,
+        "samples": 4,
         "intervals": 2,
-        "current_bytes": 1921904,
+        "current_bytes": 2260541,
         "warning_budget_bytes": 419430400,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "cache_bytes": {
-        "samples": 3,
+        "samples": 4,
         "intervals": 2,
         "current_bytes": 0,
         "warning_budget_bytes": 8589934592,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "recovery_store_largest_tree_bytes": {
-        "samples": 1,
+        "samples": 2,
         "intervals": 0,
         "current_bytes": 0,
         "warning_budget_bytes": 67108864,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "recovery_store_max_file_bytes": {
-        "samples": 1,
+        "samples": 2,
         "intervals": 0,
         "current_bytes": 0,
         "warning_budget_bytes": 16777216,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "release_asset_bytes": {
-        "samples": 1,
+        "samples": 2,
         "intervals": 0,
         "current_bytes": 0,
         "warning_budget_bytes": null,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "repository_bytes": {
-        "samples": 3,
+        "samples": 4,
         "intervals": 2,
-        "current_bytes": 3183616,
+        "current_bytes": 3081216,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       }
@@ -709,5 +759,5 @@
     "items": {}
   },
   "default_branch_commit_age_days": 0,
-  "status": "attention"
+  "status": "ok"
 }
