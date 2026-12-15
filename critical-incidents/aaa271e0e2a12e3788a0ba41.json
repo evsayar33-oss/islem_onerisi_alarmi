@@ -1,0 +1,17 @@
+{
+  "incident": {
+    "schema": "ops-critical.v1",
+    "repository": "evsayar33-oss/islem_onerisi_alarmi",
+    "incident_id": "aaa271e0e2a12e3788a0ba41",
+    "state": "OPEN",
+    "reason": "GUARDIAN_FAILED",
+    "component": "repository_guardian",
+    "observed_at_utc": "2026-12-15T02:36:24.489232+00:00",
+    "evidence_url": "https://github.com/evsayar33-oss/islem_onerisi_alarmi/actions/runs/49448108863",
+    "repair_attempts": 2
+  },
+  "delivery": "REPOSITORY_ONLY",
+  "message_id": null,
+  "recorded_at_utc": "2026-12-15T02:36:24.489232+00:00",
+  "chatgpt_fallback": true
+}
