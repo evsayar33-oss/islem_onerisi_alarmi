@@ -1,11 +1,11 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-16T02:37:13.024095+00:00",
+  "observed_at": "2026-12-16T17:32:47.289692+00:00",
   "metrics": {
-    "repository_bytes": 3561472,
+    "repository_bytes": 3796992,
     "cache_bytes": 0,
-    "artifact_bytes": 2662395,
-    "artifact_count": 141,
+    "artifact_bytes": 3000510,
+    "artifact_count": 148,
     "release_count": 0,
     "release_asset_bytes": 0,
     "recovery_store_largest_tree_bytes": 0,
@@ -618,7 +618,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "d561ef278604e279cb81fa1c3f0253ac753a78ab": {
+      "210da17143e0cfc14317541e6d5ead79db8b2448": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -626,7 +626,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "9948add57935ad1a265dd72679ef5c5d196d839ee5c2d9be9ddf479a8912da54"
+        "sha256": "8aa6e15567a630ce6f28beb7ee36c4b3807c89e32984f553c7c40eeb49b06d98"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -638,7 +638,7 @@
         },
         "sha256": "8c9806155c97953c11068471bae469cdf768b6fe81399b20c3a329ff0c371e9f"
       },
-      "f52f4d11fad1ebe4ebeb7a09cc96653210a6d3af": {
+      "ad5decd3c24dafafb75b921cf17f29f93cf9c6a2": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -646,7 +646,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "4e24f423c269c47e2a180ff2dbb4f01ab06a8b85d94ccae44738c67ea6633f27"
+        "sha256": "0703be7409d828808f73713e227a0b51534ce02cb427df73361210e258f46a02"
       },
       "2bca91f980e2ecc327ac71a78c6dfeeefce9ab3a": {
         "rows": [],
@@ -688,7 +688,7 @@
         },
         "sha256": "348a164cea3eb32af9079964f62ac0f67dd4925a02c017be6193cc9543d150a7"
       },
-      "7443c7fc8289ba624f6fa587bc49c35b9bc943fb": {
+      "7ec581e4b3a18a1914814cf47823b4ece3a2795f": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -696,7 +696,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "1e8162c40fbe305110f21268b70a00c9b69c10fd10947c6cc04d540ccd9d0121"
+        "sha256": "4deae879d5379895c5400e035edea1862dfabc73097510f5bf9a657ac874830a"
       },
       "308600d08c2060e4d0b553925b3ed2570bf89397": {
         "rows": [],
@@ -711,8 +711,8 @@
     }
   },
   "branch_tree_scan": {
-    "fetched": 5,
-    "reused": 58,
+    "fetched": 3,
+    "reused": 60,
     "incomplete": 0,
     "cached_heads": 63
   },
@@ -730,19 +730,19 @@
     "status": "FRESH_RECEIPT",
     "source_ref": "research/ict-firstseen-ohlcv",
     "source_path": "observations/ict/source_status.json",
-    "receipt_pin": "34cffbc17b2ab09483dbaaa1e5e6b3d3ebeb6fe3",
-    "observed_at": "2026-12-15T14:28:05.953203+00:00",
-    "age_hours": 12.15,
+    "receipt_pin": "d4dfc4002575f48797b0fcd07e4dd30190f829a0",
+    "observed_at": "2026-12-16T08:51:05.280551+00:00",
+    "age_hours": 8.7,
     "freshness_budget_hours": 36,
     "source_counts": {
-      "record_count": 61,
+      "record_count": 64,
       "failed_source_count": 11
     },
     "source_labels": {},
     "source_failure": false,
     "research_effectiveness_verified": false,
     "trade_authorized": false,
-    "receipt_identity": "fb8672b6eb4d9003bb69d1825d8b3891f2ffbdb1e5461f78b075acae09b0400e",
+    "receipt_identity": "6bec0fc34e67e9f1211ee45a740eac87c193e1519697eca57c199ac580f7a6c6",
     "new_independent_evidence_proven": false,
     "cross_repo_trial_count_verified": false,
     "receipt_scope": [
@@ -752,19 +752,19 @@
     ],
     "publication_progress": "NEW_RECEIPT",
     "counter_deltas": {
-      "record_count": 2,
-      "failed_source_count": 5
+      "record_count": 3,
+      "failed_source_count": 0
     },
     "unverified_streak": 0,
     "last_verified": {
-      "receipt_pin": "34cffbc17b2ab09483dbaaa1e5e6b3d3ebeb6fe3",
-      "observed_at": "2026-12-15T14:28:05.953203+00:00",
+      "receipt_pin": "d4dfc4002575f48797b0fcd07e4dd30190f829a0",
+      "observed_at": "2026-12-16T08:51:05.280551+00:00",
       "status": "FRESH_RECEIPT",
       "source_counts": {
-        "record_count": 61,
+        "record_count": 64,
         "failed_source_count": 11
       },
-      "receipt_identity": "fb8672b6eb4d9003bb69d1825d8b3891f2ffbdb1e5461f78b075acae09b0400e",
+      "receipt_identity": "6bec0fc34e67e9f1211ee45a740eac87c193e1519697eca57c199ac580f7a6c6",
       "source_scope": [
         "evsayar33-oss/islem_onerisi_alarmi",
         "research/ict-firstseen-ohlcv",
@@ -828,11 +828,11 @@
         }
       },
       {
-        "observed_at": "2026-12-16T02:37:13.024095+00:00",
+        "observed_at": "2026-12-16T17:32:47.289692+00:00",
         "metrics": {
-          "repository_bytes": 3561472,
+          "repository_bytes": 3796992,
           "cache_bytes": 0,
-          "artifact_bytes": 2662395,
+          "artifact_bytes": 3000510,
           "release_asset_bytes": 0,
           "recovery_store_largest_tree_bytes": 0,
           "recovery_store_max_file_bytes": 0
@@ -843,39 +843,39 @@
       "artifact_bytes": {
         "samples": 6,
         "intervals": 5,
-        "current_bytes": 2662395,
+        "current_bytes": 3000510,
         "warning_budget_bytes": 419430400,
         "basis": "MEASURED_DAILY_SCENARIOS",
-        "median_growth_bytes_per_day": 266645,
+        "median_growth_bytes_per_day": 383330,
         "stress_growth_bytes_per_day": 691364,
         "projected_bytes": {
           "7": {
-            "baseline": 4528911,
-            "stress": 7501943
+            "baseline": 5683819,
+            "stress": 7840058
           },
           "30": {
-            "baseline": 10661749,
-            "stress": 23403316
+            "baseline": 14500406,
+            "stress": 23741431
           },
           "90": {
-            "baseline": 26660457,
-            "stress": 64885159
+            "baseline": 37500197,
+            "stress": 65223274
           },
           "365": {
-            "baseline": 99987870,
-            "stress": 255010271
+            "baseline": 142915908,
+            "stress": 255348386
           },
           "1095": {
-            "baseline": 294638821,
-            "stress": 759706023
+            "baseline": 422746704,
+            "stress": 760044138
           },
           "1825": {
-            "baseline": 489289771,
-            "stress": 1264401775
+            "baseline": 702577500,
+            "stress": 1264739890
           }
         },
-        "days_to_warning_budget": 1563.01,
-        "stress_days_to_warning_budget": 602.82
+        "days_to_warning_budget": 1086.35,
+        "stress_days_to_warning_budget": 602.33
       },
       "cache_bytes": {
         "samples": 6,
@@ -938,39 +938,39 @@
       "repository_bytes": {
         "samples": 6,
         "intervals": 5,
-        "current_bytes": 3561472,
+        "current_bytes": 3796992,
         "warning_budget_bytes": 734003200,
         "basis": "MEASURED_DAILY_SCENARIOS",
-        "median_growth_bytes_per_day": 112028,
+        "median_growth_bytes_per_day": 232156,
         "stress_growth_bytes_per_day": 905557,
         "projected_bytes": {
           "7": {
-            "baseline": 4345668,
-            "stress": 9900373
+            "baseline": 5422081,
+            "stress": 10135893
           },
           "30": {
-            "baseline": 6922312,
-            "stress": 30728188
+            "baseline": 10761657,
+            "stress": 30963708
           },
           "90": {
-            "baseline": 13643992,
-            "stress": 85061621
+            "baseline": 24690987,
+            "stress": 85297141
           },
           "365": {
-            "baseline": 44451691,
-            "stress": 334089856
+            "baseline": 88533751,
+            "stress": 334325376
           },
           "1095": {
-            "baseline": 126232128,
-            "stress": 995146623
+            "baseline": 258007268,
+            "stress": 995382143
           },
           "1825": {
-            "baseline": 208012565,
-            "stress": 1656203391
+            "baseline": 427480785,
+            "stress": 1656438911
           }
         },
-        "days_to_warning_budget": 6520.17,
-        "stress_days_to_warning_budget": 806.62
+        "days_to_warning_budget": 3145.33,
+        "stress_days_to_warning_budget": 806.36
       }
     }
   },
@@ -988,6 +988,6 @@
     "account_quota_verified": false,
     "items": {}
   },
-  "default_branch_commit_age_days": 0,
+  "default_branch_commit_age_days": 1,
   "status": "ok"
 }
