@@ -1,11 +1,11 @@
 {
   "repository": "evsayar33-oss/islem_onerisi_alarmi",
-  "observed_at": "2026-12-16T17:32:47.289692+00:00",
+  "observed_at": "2026-12-17T13:43:15.706366+00:00",
   "metrics": {
-    "repository_bytes": 3796992,
+    "repository_bytes": 3674112,
     "cache_bytes": 0,
-    "artifact_bytes": 3000510,
-    "artifact_count": 148,
+    "artifact_bytes": 3342542,
+    "artifact_count": 155,
     "release_count": 0,
     "release_asset_bytes": 0,
     "recovery_store_largest_tree_bytes": 0,
@@ -618,7 +618,7 @@
         },
         "sha256": "bc9fd6ef170cf591fbe7db303897f15d0189c4101306d5fd42e2487c5466c3f0"
       },
-      "210da17143e0cfc14317541e6d5ead79db8b2448": {
+      "de2a6d6fa6d4a1f979272e9de9fb42401f1158a4": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -626,7 +626,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "8aa6e15567a630ce6f28beb7ee36c4b3807c89e32984f553c7c40eeb49b06d98"
+        "sha256": "5dc9be2d33950d10825e3a756e9cd3b86f9f53f6d1d55118f5c74867731f8d91"
       },
       "7ae504cffebfa49fa6d5aec44fca4c252a236494": {
         "rows": [],
@@ -638,7 +638,7 @@
         },
         "sha256": "8c9806155c97953c11068471bae469cdf768b6fe81399b20c3a329ff0c371e9f"
       },
-      "ad5decd3c24dafafb75b921cf17f29f93cf9c6a2": {
+      "ecd2e2055f43af1911643518e079ef7b22366f88": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -646,7 +646,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "0703be7409d828808f73713e227a0b51534ce02cb427df73361210e258f46a02"
+        "sha256": "efd0ecdf2e085a59b82797d33e33dec69c5b9f5947403fd484ac063194bb39b0"
       },
       "2bca91f980e2ecc327ac71a78c6dfeeefce9ab3a": {
         "rows": [],
@@ -688,7 +688,7 @@
         },
         "sha256": "348a164cea3eb32af9079964f62ac0f67dd4925a02c017be6193cc9543d150a7"
       },
-      "7ec581e4b3a18a1914814cf47823b4ece3a2795f": {
+      "4da8ed530d1bd829a310cecee247be46b6fbb15f": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -696,7 +696,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "4deae879d5379895c5400e035edea1862dfabc73097510f5bf9a657ac874830a"
+        "sha256": "fd1c1cf0b0e0d8bdc5cef11e44c95f8df2bb9ca8840275f5c0182d0ba8d41a4a"
       },
       "308600d08c2060e4d0b553925b3ed2570bf89397": {
         "rows": [],
@@ -730,19 +730,19 @@
     "status": "FRESH_RECEIPT",
     "source_ref": "research/ict-firstseen-ohlcv",
     "source_path": "observations/ict/source_status.json",
-    "receipt_pin": "d4dfc4002575f48797b0fcd07e4dd30190f829a0",
-    "observed_at": "2026-12-16T08:51:05.280551+00:00",
-    "age_hours": 8.7,
+    "receipt_pin": "a4ebcf95b33f78ef4b6aeecb0c2896575d3ad6ad",
+    "observed_at": "2026-12-17T00:38:13.899299+00:00",
+    "age_hours": 13.08,
     "freshness_budget_hours": 36,
     "source_counts": {
-      "record_count": 64,
-      "failed_source_count": 11
+      "record_count": 67,
+      "failed_source_count": 14
     },
     "source_labels": {},
     "source_failure": false,
     "research_effectiveness_verified": false,
     "trade_authorized": false,
-    "receipt_identity": "6bec0fc34e67e9f1211ee45a740eac87c193e1519697eca57c199ac580f7a6c6",
+    "receipt_identity": "8e8691deb0056b86896b2a92a2059be3b1fb89a3279c2806bee56a16f601baa2",
     "new_independent_evidence_proven": false,
     "cross_repo_trial_count_verified": false,
     "receipt_scope": [
@@ -753,18 +753,18 @@
     "publication_progress": "NEW_RECEIPT",
     "counter_deltas": {
       "record_count": 3,
-      "failed_source_count": 0
+      "failed_source_count": 3
     },
     "unverified_streak": 0,
     "last_verified": {
-      "receipt_pin": "d4dfc4002575f48797b0fcd07e4dd30190f829a0",
-      "observed_at": "2026-12-16T08:51:05.280551+00:00",
+      "receipt_pin": "a4ebcf95b33f78ef4b6aeecb0c2896575d3ad6ad",
+      "observed_at": "2026-12-17T00:38:13.899299+00:00",
       "status": "FRESH_RECEIPT",
       "source_counts": {
-        "record_count": 64,
-        "failed_source_count": 11
+        "record_count": 67,
+        "failed_source_count": 14
       },
-      "receipt_identity": "6bec0fc34e67e9f1211ee45a740eac87c193e1519697eca57c199ac580f7a6c6",
+      "receipt_identity": "8e8691deb0056b86896b2a92a2059be3b1fb89a3279c2806bee56a16f601baa2",
       "source_scope": [
         "evsayar33-oss/islem_onerisi_alarmi",
         "research/ict-firstseen-ohlcv",
@@ -837,49 +837,60 @@
           "recovery_store_largest_tree_bytes": 0,
           "recovery_store_max_file_bytes": 0
         }
+      },
+      {
+        "observed_at": "2026-12-17T13:43:15.706366+00:00",
+        "metrics": {
+          "repository_bytes": 3674112,
+          "cache_bytes": 0,
+          "artifact_bytes": 3342542,
+          "release_asset_bytes": 0,
+          "recovery_store_largest_tree_bytes": 0,
+          "recovery_store_max_file_bytes": 0
+        }
       }
     ],
     "forecasts": {
       "artifact_bytes": {
-        "samples": 6,
-        "intervals": 5,
-        "current_bytes": 3000510,
+        "samples": 7,
+        "intervals": 6,
+        "current_bytes": 3342542,
         "warning_budget_bytes": 419430400,
         "basis": "MEASURED_DAILY_SCENARIOS",
-        "median_growth_bytes_per_day": 383330,
+        "median_growth_bytes_per_day": 387382,
         "stress_growth_bytes_per_day": 691364,
         "projected_bytes": {
           "7": {
-            "baseline": 5683819,
-            "stress": 7840058
+            "baseline": 6054214,
+            "stress": 8182090
           },
           "30": {
-            "baseline": 14500406,
-            "stress": 23741431
+            "baseline": 14963993,
+            "stress": 24083463
           },
           "90": {
-            "baseline": 37500197,
-            "stress": 65223274
+            "baseline": 38206896,
+            "stress": 65565306
           },
           "365": {
-            "baseline": 142915908,
-            "stress": 255348386
+            "baseline": 144736867,
+            "stress": 255690418
           },
           "1095": {
-            "baseline": 422746704,
-            "stress": 760044138
+            "baseline": 427525517,
+            "stress": 760386170
           },
           "1825": {
-            "baseline": 702577500,
-            "stress": 1264739890
+            "baseline": 710314166,
+            "stress": 1265081922
           }
         },
-        "days_to_warning_budget": 1086.35,
-        "stress_days_to_warning_budget": 602.33
+        "days_to_warning_budget": 1074.1,
+        "stress_days_to_warning_budget": 601.84
       },
       "cache_bytes": {
-        "samples": 6,
-        "intervals": 5,
+        "samples": 7,
+        "intervals": 6,
         "current_bytes": 0,
         "warning_budget_bytes": 8589934592,
         "basis": "MEASURED_DAILY_SCENARIOS",
@@ -915,62 +926,150 @@
         "stress_days_to_warning_budget": null
       },
       "recovery_store_largest_tree_bytes": {
-        "samples": 4,
-        "intervals": 3,
+        "samples": 5,
+        "intervals": 4,
         "current_bytes": 0,
         "warning_budget_bytes": 67108864,
-        "basis": "INSUFFICIENT_HISTORY"
+        "basis": "MEASURED_DAILY_SCENARIOS",
+        "median_growth_bytes_per_day": 0,
+        "stress_growth_bytes_per_day": 0,
+        "projected_bytes": {
+          "7": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "30": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "90": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "365": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "1095": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "1825": {
+            "baseline": 0,
+            "stress": 0
+          }
+        },
+        "days_to_warning_budget": null,
+        "stress_days_to_warning_budget": null
       },
       "recovery_store_max_file_bytes": {
-        "samples": 4,
-        "intervals": 3,
+        "samples": 5,
+        "intervals": 4,
         "current_bytes": 0,
         "warning_budget_bytes": 16777216,
-        "basis": "INSUFFICIENT_HISTORY"
+        "basis": "MEASURED_DAILY_SCENARIOS",
+        "median_growth_bytes_per_day": 0,
+        "stress_growth_bytes_per_day": 0,
+        "projected_bytes": {
+          "7": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "30": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "90": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "365": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "1095": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "1825": {
+            "baseline": 0,
+            "stress": 0
+          }
+        },
+        "days_to_warning_budget": null,
+        "stress_days_to_warning_budget": null
       },
       "release_asset_bytes": {
-        "samples": 4,
-        "intervals": 3,
+        "samples": 5,
+        "intervals": 4,
         "current_bytes": 0,
         "warning_budget_bytes": null,
-        "basis": "INSUFFICIENT_HISTORY"
+        "basis": "MEASURED_DAILY_SCENARIOS",
+        "median_growth_bytes_per_day": 0,
+        "stress_growth_bytes_per_day": 0,
+        "projected_bytes": {
+          "7": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "30": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "90": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "365": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "1095": {
+            "baseline": 0,
+            "stress": 0
+          },
+          "1825": {
+            "baseline": 0,
+            "stress": 0
+          }
+        }
       },
       "repository_bytes": {
-        "samples": 6,
-        "intervals": 5,
-        "current_bytes": 3796992,
+        "samples": 7,
+        "intervals": 6,
+        "current_bytes": 3674112,
         "warning_budget_bytes": 734003200,
         "basis": "MEASURED_DAILY_SCENARIOS",
-        "median_growth_bytes_per_day": 232156,
+        "median_growth_bytes_per_day": 168282,
         "stress_growth_bytes_per_day": 905557,
         "projected_bytes": {
           "7": {
-            "baseline": 5422081,
-            "stress": 10135893
+            "baseline": 4852086,
+            "stress": 10013013
           },
           "30": {
-            "baseline": 10761657,
-            "stress": 30963708
+            "baseline": 8722570,
+            "stress": 30840828
           },
           "90": {
-            "baseline": 24690987,
-            "stress": 85297141
+            "baseline": 18819487,
+            "stress": 85174261
           },
           "365": {
-            "baseline": 88533751,
-            "stress": 334325376
+            "baseline": 65097021,
+            "stress": 334202496
           },
           "1095": {
-            "baseline": 258007268,
-            "stress": 995382143
+            "baseline": 187942839,
+            "stress": 995259263
           },
           "1825": {
-            "baseline": 427480785,
-            "stress": 1656438911
+            "baseline": 310788657,
+            "stress": 1656316031
           }
         },
-        "days_to_warning_budget": 3145.33,
-        "stress_days_to_warning_budget": 806.36
+        "days_to_warning_budget": 4339.91,
+        "stress_days_to_warning_budget": 806.5
       }
     }
   },
@@ -988,6 +1087,6 @@
     "account_quota_verified": false,
     "items": {}
   },
-  "default_branch_commit_age_days": 1,
+  "default_branch_commit_age_days": 2,
   "status": "ok"
 }
